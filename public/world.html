@@ -162,7 +162,7 @@ button{font:inherit;color:inherit}
 
 <script type="module">
 import * as THREE from "three";
-import { pack, QUERY, toXZ } from "./world-pack.js";
+import { pack, QUERY, MIRRORS, toXZ } from "./world-pack.js";
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -191,10 +191,10 @@ async function loadWorld() {
   } catch (e) {}
   // Fallback: ask OpenStreetMap directly from this browser
   progress(8, "Asking OpenStreetMap for the town (first visit can take a minute)");
-  for (const m of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+  for (const m of MIRRORS) {
     try {
       const r = await fetch(m, { method: "POST", body: "data=" + encodeURIComponent(QUERY), headers: { "content-type": "application/x-www-form-urlencoded" } });
-      if (r.ok) return pack(await r.json());
+      if (r.ok && (r.headers.get("content-type") || "").includes("json")) { const d = pack(await r.json()); if (d.b.length > 500) return d; }
     } catch (e) {}
   }
   throw new Error("map");

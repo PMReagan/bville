@@ -3,6 +3,14 @@
 export const ORIGIN = [42.5468, -83.2147];               // Maple & Old Woodward
 export const BBOX = [42.5310, -83.2440, 42.5650, -83.1880]; // s, w, n, e (sites + margin)
 
+// public Overpass servers, tried in order (some go down or refuse at times)
+export const MIRRORS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+
 export const QUERY = `[out:json][timeout:110];
 (
   way["building"](${BBOX});

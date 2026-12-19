@@ -4,13 +4,7 @@
 // If every mirror fails, the build still succeeds and the page falls back to
 // asking Overpass directly from the player's browser.
 import { writeFile } from "node:fs/promises";
-import { pack, QUERY, BBOX, ORIGIN } from "../public/world-pack.js";
-
-const MIRRORS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-];
+import { pack, QUERY, MIRRORS } from "../public/world-pack.js";
 
 async function grab(url) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 120000);
