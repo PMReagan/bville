@@ -360,7 +360,7 @@ let SITES = [], MARK = [];
 const houseShape = new THREE.Shape([[-3, 0], [3, 0], [3, 4.2], [0, 7.4], [-3, 4.2]].map(([x, y]) => new THREE.Vector2(x, y)));
 houseShape.holes.push(new THREE.Path([[-0.9, 0], [0.9, 0], [0.9, 2.6], [-0.9, 2.6]].map(([x, y]) => new THREE.Vector2(x, y))));
 const markG = new THREE.ExtrudeGeometry(houseShape, { depth: 0.8, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, bevelSegments: 2 }); markG.translate(0, 0, -0.4);
-const beamG = new THREE.CylinderGeometry(0.8, 0.8, 120, 10, 1, true); beamG.translate(0, 60, 0);
+const beamG = new THREE.CylinderGeometry(1.6, 1.6, 120, 12, 1, true); beamG.translate(0, 60, 0);
 const GLOW = tex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.35, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }, false);
 const siteColor = s => s.lost ? "#FF6B4A" : isFound(s.id) ? "#F0C36A" : isScouted(s.id) ? "#9EF0B8" : "#DCE6F2";
 function buildSites(list) {
@@ -370,7 +370,7 @@ function buildSites(list) {
     const lift = new THREE.Group(); g.add(lift);
     const house = new THREE.Mesh(markG, new THREE.MeshBasicMaterial({ color: siteColor(s), fog: false, transparent: true, opacity: 0.92 })); lift.add(house);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: siteColor(s), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.55 })); glow.scale.set(20, 20, 1); glow.position.y = 3.7; lift.add(glow);
-    const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color: siteColor(s), transparent: true, opacity: 0.14, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); g.add(beam);
+    const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color: siteColor(s), transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); g.add(beam);
     const hit = new THREE.Mesh(new THREE.SphereGeometry(9, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 3.7; lift.add(hit); hit.userData.site = s;
     scene.add(g); const m = { s, g, lift, house, glow, beam, hit }; MARK.push(m); s.m = m;
     const tg = document.createElement("div"); $("#labels").append(tg); s.tag = tg; tg.hidden = true;
@@ -833,9 +833,11 @@ function frame(now) {
     buildSites(list);
     carTag = document.createElement("div"); carTag.className = "tag car"; carTag.textContent = "Your GT"; carTag.hidden = true; $("#labels").append(carTag);
     if (CAR) { parkedGT.position.set(CAR.x, 0, CAR.z); parkedGT.rotation.y = CAR.h; parkedGT.visible = true; }
-    const s0 = SITES.find(s => s.id === QS.get("site"));
-    [px, pz] = s0 ? freeSpot(s0.x, s0.z + 6, false) : freeSpot(-4, 14);
-    if (s0) { const a = Math.atan2(s0.x - px, s0.z - pz); heading = a; yaw = a + Math.PI; } else { yaw = Math.PI * 0.12; heading = yaw + Math.PI; }
+    const asked = SITES.find(s => s.id === QS.get("site"));
+    // First view: stand back from the main corner so its glowing marker (and its neighbours') are in frame
+    const s0 = asked || SITES.find(s => s.id === "downtown-ford") || SITES[0];
+    [px, pz] = asked ? freeSpot(s0.x, s0.z + 6, false) : freeSpot(s0.x, s0.z + 55, true);
+    { const a = Math.atan2(s0.x - px, s0.z - pz); heading = a; yaw = a + Math.PI; }
     person.visible = true; cart.visible = drone.visible = gt.visible = false;
     camera.position.set(px + 160, 220, pz + 240);
     progress(100, "Ready");
