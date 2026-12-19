@@ -186,7 +186,7 @@ function fail(msg) { const e = $("#err"); e.hidden = false; e.innerHTML = msg; }
 async function loadWorld() {
   progress(4, "Surveying the town");
   try {
-    const r = await fetch("world-data.json");
+    const r = await fetch("world-data.json", { cache: "no-cache" });
     if (r.ok) { const d = await r.json(); if (d && d.b) return d; }
   } catch (e) {}
   // Fallback: ask OpenStreetMap directly from this browser
