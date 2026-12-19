@@ -1,4 +1,4 @@
-# bVille Expedition
+# bVille
 
 A game of Birmingham, Michigan's historic sites. Live at https://bville-expedition.netlify.app
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>bVille Expedition · Birmingham, Michigan</title>
+<title>bVille · Birmingham, Michigan</title>
 <meta name="description" content="78 historic sites are hiding in plain sight in Birmingham, Michigan. Follow the leads, dig through time and stop the Syndicate.">
 <meta name="theme-color" content="#08111F">
 <meta property="og:type" content="website">
@@ -503,7 +503,7 @@ footer p{margin:0 0 8px}
 <div class="sheet" id="authsheet" hidden><div class="card authcard" role="dialog" aria-modal="true" aria-labelledby="au-h">
   <button class="btn" id="aux" type="button" style="float:right">Close</button>
   <div id="aujoin">
-    <h2 id="au-h">Join the expedition</h2>
+    <h2 id="au-h">Join bVille</h2>
     <p class="hint" style="margin-bottom:16px">No password needed. Just pick a name for the Martha Board.</p>
     <label class="fld"><span>Explorer name</span><input id="au-name" autocomplete="nickname" maxlength="30" placeholder="e.g. Paul R."></label>
     <button class="btn go big" id="au-join" type="button">Let’s go</button>
@@ -519,7 +519,7 @@ footer p{margin:0 0 8px}
     <div class="altways"><button class="btn google" type="button" data-google hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/></svg>I backed up with Google</button><button class="introlink" type="button" data-pane="aujoin">I’m new here</button></div>
   </div>
   <div id="auprof" hidden>
-    <h2>Your expedition</h2>
+    <h2>Your account</h2>
     <label class="fld"><span>Explorer name</span><input id="au-rename" maxlength="30"></label>
     <div class="row2"><button class="btn" id="au-savename" type="button">Save name</button><span class="verdict" id="au-msg3" aria-live="polite"></span></div>
     <div class="codebox"><div class="hint">Your explorer code</div><b id="au-mycode"></b><p class="hint">Use it to play on another phone. Screenshot it or write it down.</p><button class="btn" id="au-copy" type="button">Copy code</button></div>
@@ -555,7 +555,7 @@ footer p{margin:0 0 8px}
   <section id="p-map">
     <div class="mapwrap">
       <div class="zooms" role="group" aria-label="Map area"></div>
-      <svg id="map" viewBox="0 0 400 420" role="img" aria-label="Expedition map of Birmingham with hidden sites"></svg>
+      <svg id="map" viewBox="0 0 400 420" role="img" aria-label="Map of Birmingham with hidden sites"></svg>
       <div class="legend"><span><i class="dot"></i>Rumored site</span><span><i class="dot f"></i>Discovered</span><span><i class="dot reg"></i>Nominee</span><span>Tap a ? to follow the lead</span></div>
       <a class="btn3d" href="world.html">Explore this map in 3D →</a>
     </div>
@@ -794,7 +794,7 @@ function paintCard(){
       ${s.puzzle ? `<div class="box"><h3>Unsolved mystery</h3><p class="story" id="puzzle"></p></div>` : ""}
       ${testHTML}` : ""}
     ${defendBox(s)}
-    ${exps.length ? `<div class="box"><h3>Part of ${exps.length > 1 ? "these expeditions" : "an expedition"}</h3><p class="story">${exps.map(e => `<strong>${esc(e.name)}</strong> (${e.sites.filter(id => found[id]).length}/${e.sites.length})`).join(" · ")}</p></div>` : ""}
+    ${exps.length ? `<div class="box"><h3>Part of ${exps.length > 1 ? "these quests" : "a quest"}</h3><p class="story">${exps.map(e => `<strong>${esc(e.name)}</strong> (${e.sites.filter(id => found[id]).length}/${e.sites.length})`).join(" · ")}</p></div>` : ""}
     <div class="box"><h3>Field reports</h3><p class="hint">${f ? "How does it look today? Changes, family history and memories all help the next explorer." : "Notes from other explorers. Careful: some may give the site away."}</p><div id="reportUI"></div><ul class="reports" id="reports"></ul></div>
     <div class="bar2" style="margin-top:20px"><button class="btn" id="prev" type="button" ${idx === 0 ? "disabled" : ""}>Previous site</button><button class="btn go" id="next" type="button" ${idx === SITES.length - 1 ? "disabled" : ""}>Next site</button></div>`;
   if (f) { $("#story").textContent = s.notes || "No archive text yet for this site."; $("#srcline").textContent = s.src ? "Source: " + s.src : ""; if (s.puzzle) $("#puzzle").textContent = s.puzzle; }
@@ -859,7 +859,7 @@ function wireLead(s){
     discover(field);
     if (!field) setTimeout(() => toast(where.err === "denied" ? "Turn on location next time for the 50-Martha field bonus." : "No location fix, so no field bonus this time."), 2700);
     if (myId) { try { const r = await postLayer3(s, blob, text || "Field photo"); await onSiteAction("photo", s.id); paintTop(); if (r.earned) setTimeout(() => toast(`Your photo is now Layer 3! +${r.earned} Marthas${r.note.length ? " (" + r.note.join(", ") + ")" : ""}`), 2800); } catch (e) { setTimeout(() => toast("Your photo didn’t upload. Add it again under Layer 3."), 2800); } }
-    else { pending = { blob, url: URL.createObjectURL(blob), text }; setTimeout(() => toast("Join the expedition to post your photo as Layer 3 and earn 75 more."), 2800); }
+    else { pending = { blob, url: URL.createObjectURL(blob), text }; setTimeout(() => toast("Join bVille to post your photo as Layer 3 and earn 75 more."), 2800); }
   };
 }
 function defaultClue(s){
@@ -1089,12 +1089,12 @@ function subscribeActs(){
   actUnsub = db.collection("acts").limit(1000).onSnapshot(sn => { acts = {}; sn.docs.forEach(d => { acts[d.id] = (d.data().list || []); }); WCACHE = null; render(); if (!$("#sheet").hidden && cur) { const top = $("#card").scrollTop; paintCard(); $("#card").scrollTop = top; } }, () => {});
 }
 async function logAct(k, site, pts, cost){
-  if (!myId) { toast("Join the expedition to defend sites."); openAuth(); return false; }
+  if (!myId) { toast("Join bVille to defend sites."); openAuth(); return false; }
   const ref = db.doc("acts/" + myId); let list = [];
   try { const sn = await ref.get(); if (sn.exists && Array.isArray(sn.data().list)) list = sn.data().list.slice(); } catch (e) {}
   list.push({ k, site, pts, cost: cost || 0, at: Date.now() });
   try { await ref.set({ list }); acts[myId] = list; WCACHE = null; return true; }
-  catch (e) { if (e?.code === "invalid_argument") canWrite = false; toast("Couldn’t reach the expedition’s server. Try again."); return false; }
+  catch (e) { if (e?.code === "invalid_argument") canWrite = false; toast("Couldn’t reach bVille. Try again."); return false; }
 }
 function left(ms){ const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d > 0 ? `${d}d ${h}h` : `${h}h ${Math.max(1, Math.floor(ms % 36e5 / 6e4))}m`; }
 function siteLabel(s){ return found[s.id] ? s.name : `Site ${s.no} on ${s.street}`; }
@@ -1164,7 +1164,7 @@ async function onSiteAction(kind, site){
 function syndicateCard(){
   const W = world(), done = W.raids.filter(r => r.outcome), saved = done.filter(r => r.outcome === "saved").length, lost = done.filter(r => r.outcome === "demolished").length;
   const restored = Object.values(W.st).filter(v => v.restored).length, mine = myId ? done.filter(r => r.defenders.includes(myId)).length : 0;
-  return `<article class="exp danger"><h3>The Syndicate Ledger</h3><p>${W.awake ? `Every week the Wrecking Ball Syndicate targets ${raidsFor(W.players)} site${raidsFor(W.players) > 1 ? "s" : ""}, and more as the expedition grows.` : `The Syndicate wakes when ${WAKE_AT} explorers have joined (${W.players} so far). Then it targets 1 site a week, 2 at 10 explorers, 3 at 20.`} Defend them on site or with Marthas. Lose one, and something loud moves in.</p>
+  return `<article class="exp danger"><h3>The Syndicate Ledger</h3><p>${W.awake ? `Every week the Wrecking Ball Syndicate targets ${raidsFor(W.players)} site${raidsFor(W.players) > 1 ? "s" : ""}, and more as bVille grows.` : `The Syndicate wakes when ${WAKE_AT} explorers have joined (${W.players} so far). Then it targets 1 site a week, 2 at 10 explorers, 3 at 20.`} Defend them on site or with Marthas. Lose one, and something loud moves in.</p>
     <div class="ledger"><div><b>${saved}</b><span>Saved</span></div><div><b>${lost}</b><span>Lost</span></div><div><b>${restored}</b><span>Restored</span></div><div><b>${mine}</b><span>You defended</span></div></div></article>`;
 }
 
@@ -1185,7 +1185,7 @@ function subscribeToday(){
   }, () => {});
 }
 function uploadBox(s){
-  if (!myId) return `<div class="box"><h3>Excavate Layer 3</h3><p class="hint">Join the expedition to post today’s photo and earn Marthas. No password needed.</p><div class="row2"><button class="btn go" type="button" data-auth>Join the expedition</button></div></div>`;
+  if (!myId) return `<div class="box"><h3>Excavate Layer 3</h3><p class="hint">Join bVille to post today’s photo and earn Marthas. No password needed.</p><div class="row2"><button class="btn go" type="button" data-auth>Join bVille</button></div></div>`;
   const mine = uploads[s.id];
   return `<div class="box"><h3>Excavate Layer 3</h3>
     <p class="hint">Photograph the site as it stands today, from the sidewalk. Please keep people and license plates out of the frame.${mine ? "" : ` Your first post here earns 75 Marthas${todayDocs.length ? "" : ", plus 150 more for being the first explorer to excavate this site"}.`}</p>
@@ -1216,7 +1216,7 @@ function wireUpload(s){
       toast(r.earned ? `Layer 3 excavated! +${r.earned} Marthas${r.note.length ? " (" + r.note.join(", ") + ")" : ""}` : "Photo posted");
     } catch (e) { post.disabled = false;
       const c = e && e.code;
-      msg.textContent = c === "too_large" ? "That photo is too large. Try a smaller one." : c === "unsupported_type" ? "That file type isn’t supported. Use a JPEG or PNG photo." : c === "quota_exceeded" ? "The expedition’s photo storage is full." : c === "invalid_argument" ? "You don’t have permission to add photos here." : "Couldn’t upload. Check your connection and try again.";
+      msg.textContent = c === "too_large" ? "That photo is too large. Try a smaller one." : c === "unsupported_type" ? "That file type isn’t supported. Use a JPEG or PNG photo." : c === "quota_exceeded" ? "bVille’s photo storage is full." : c === "invalid_argument" ? "You don’t have permission to add photos here." : "Couldn’t upload. Check your connection and try again.";
     }
   };
 }
@@ -1257,7 +1257,7 @@ function subscribeBoard(){
 async function drawBoard(){
   const me = $("#me"), ol = $("#board"), x = xp(), [r] = rankOf(x);
   me.innerHTML = `<div class="hint">You</div><div class="board-me" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--f-label);font-size:20px">${esc(r[1])} · ${Object.keys(found).length} found · ${Object.keys(uploads).length} excavated · ${Object.keys(relics).length} relics</b><span class="m" style="font-family:var(--f-label);font-weight:700;font-size:22px"><span class="coin">M</span> ${x.toLocaleString()}</span></div>` +
-    (!myId ? `<p class="hint" style="margin-top:6px">Join to put your score on the board. No password needed.</p><div class="row2"><button class="btn go" type="button" data-auth>Join the expedition</button></div>` : !canWrite ? `<p class="hint" style="margin-top:6px">You can watch the board. Ask the expedition’s owner for contributor access to compete.</p>` : "");
+    (!myId ? `<p class="hint" style="margin-top:6px">Join to put your score on the board. No password needed.</p><div class="row2"><button class="btn go" type="button" data-auth>Join bVille</button></div>` : !canWrite ? `<p class="hint" style="margin-top:6px">You can watch the board. Ask bVille’s owner for contributor access to compete.</p>` : "");
   if (!db) { ol.innerHTML = ""; return; }
   subscribeBoard();
   if (!boardRows.length) { ol.innerHTML = `<li><span class="pos">—</span><span class="who"><b>No explorers on the board yet</b><span>Discover a site to post the first score.</span></span><span></span></li>`; return; }
@@ -1274,8 +1274,8 @@ function unsubReports(){ if (unsub) { unsub(); unsub = null; } rdocs = []; }
 function subscribeReports(){ unsubReports(); if (!db || !cur) return; unsub = db.collection("reports").where("stop", "==", cur.id).orderBy("at", "desc").limit(50).onSnapshot(sn => { rdocs = sn.docs.map(d => d.data()); paintReports(); }, () => {}); }
 function renderReportUI(){
   const b = $("#reportUI"); if (!b) return;
-  if (!myId) { b.innerHTML = `<p class="hint">Join the expedition to add a field report.</p><div class="row2"><button class="btn" type="button" data-auth>Join the expedition</button></div>`; return; }
-  if (!canWrite) { b.innerHTML = `<p class="hint">You can read reports. Ask the expedition’s owner for contributor access to add one.</p>`; return; }
+  if (!myId) { b.innerHTML = `<p class="hint">Join bVille to add a field report.</p><div class="row2"><button class="btn" type="button" data-auth>Join bVille</button></div>`; return; }
+  if (!canWrite) { b.innerHTML = `<p class="hint">You can read reports. Ask bVille’s owner for contributor access to add one.</p>`; return; }
   b.innerHTML = `<label for="rt" class="hint">Your report</label><textarea id="rt" maxlength="600" placeholder="e.g. The scalloped shingles are still there, but the porch has been rebuilt."></textarea><div class="row2"><button class="btn go" id="rs" type="button">Add report</button><span class="verdict" id="rm" aria-live="polite"></span></div>`;
   $("#rs").onclick = async () => { const t = $("#rt").value.trim(); if (!t) { $("#rm").textContent = "Write something first."; return; } $("#rs").disabled = true;
     try { await db.collection("reports").add({ stop: cur.id, text: t, at: Date.now(), author: myId || null }); $("#rt").value = ""; $("#rm").textContent = "Added."; onSiteAction("report", cur.id); }
@@ -1299,7 +1299,7 @@ function welcome(){
   if (load("welcomed", false)) return; save("welcomed", true);
   const d = document.createElement("div"); d.className = "sheet"; d.id = "welcome";
   d.innerHTML = `<div class="card authcard welcomecard" role="dialog" aria-modal="true" aria-labelledby="wl-h">
-    <div class="purse"><span class="coin big">M</span><div><div class="hint">Your expedition purse</div><b>${STARTER} Marthas</b></div></div>
+    <div class="purse"><span class="coin big">M</span><div><div class="hint">Your purse</div><b>${STARTER} Marthas</b></div></div>
     <h2 id="wl-h">Welcome to bVille, explorer</h2>
     ${typeof joinAs === "function" && !myId ? `<label class="fld"><span>What should we call you? <small>(for the Martha Board, no password needed)</small></span><input id="wl-name" maxlength="30" autocomplete="nickname" placeholder="e.g. Paul R."></label>` : ""}
     <p class="story">Marthas are named for Martha Baldwin, whose name is on Baldwin Public Library. Here’s a starter purse to learn the ropes:</p>
@@ -1470,8 +1470,8 @@ addEventListener("pagehide", () => { if (myId && progReady && progT) { clearTime
   $("#acct").onclick = () => openAuth(); $("#aux").onclick = closeAuth;
   $("#authsheet").onclick = e => { if (e.target.id === "authsheet") closeAuth(); };
   document.querySelectorAll("[data-pane]").forEach(b => b.onclick = () => { showPane(b.dataset.pane); setTimeout(() => (b.dataset.pane === "aucode" ? $("#au-code") : $("#au-name")).focus(), 50); });
-  $("#au-join").onclick = async () => { const msg = $("#au-msg"), b = $("#au-join"); b.disabled = true; msg.textContent = "Setting up your expedition…";
-    try { await joinAs($("#au-name").value.trim()); closeAuth(); celebrate("Welcome, " + (window.bvMe?.name || "explorer") + "!", "Your expedition is saved"); } catch (e) { msg.className = "verdict err"; msg.textContent = "Couldn’t reach the server. Try again."; } b.disabled = false; };
+  $("#au-join").onclick = async () => { const msg = $("#au-msg"), b = $("#au-join"); b.disabled = true; msg.textContent = "Setting you up…";
+    try { await joinAs($("#au-name").value.trim()); closeAuth(); celebrate("Welcome, " + (window.bvMe?.name || "explorer") + "!", "You’re all set"); } catch (e) { msg.className = "verdict err"; msg.textContent = "Couldn’t reach the server. Try again."; } b.disabled = false; };
   $("#au-name").onkeydown = e => { if (e.key === "Enter") $("#au-join").click(); };
   $("#au-restore").onclick = async () => { const msg = $("#au-msg2"), b = $("#au-restore"); b.disabled = true; msg.className = "verdict"; msg.textContent = "Looking you up…";
     try { const p = await bvDB.api("restore", { method: "POST", json: { code: $("#au-code").value } }); setPlayer(p); await signedIn(); closeAuth(); toast("Welcome back, " + (window.bvMe?.name || "explorer") + "!"); SFX.play("coins", 4); }

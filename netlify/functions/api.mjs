@@ -1,4 +1,4 @@
-// bVille Expedition API — one function, routed under /api/*
+// bVille API — one function, routed under /api/*
 // Storage: Netlify Blobs. Auth: Netlify Identity (writes need a signed-in explorer).
 import { getStore } from "@netlify/blobs";
 import { getUser } from "@netlify/identity";
