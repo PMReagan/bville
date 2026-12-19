@@ -177,7 +177,7 @@ function gridAdd(G, p, idx, pad = 0) {
 const BG = new Map(); let BLD = [];
 const RG = new Map(); const SEG = [];   // [x1,z1,x2,z2,halfWidth,nameIdx,cls]
 const PG = new Map(); let LOTS = [];
-let NAMES = [];
+let NAMES = []; let BMESH = [];
 const blocked = (x, z) => { const L = BG.get(key(x, z)); if (!L) return false; for (const i of L) if (pip(x, z, BLD[i][3])) return true; return false; };
 const inLot = (x, z) => { const L = PG.get(key(x, z)); if (!L) return false; for (const i of L) if (pip(x, z, LOTS[i])) return true; return false; };
 function segDist(x, z, s) { const dx = s[2] - s[0], dz = s[3] - s[1], L2 = dx * dx + dz * dz || 1; let t = ((x - s[0]) * dx + (z - s[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - s[0] - t * dx, z - s[1] - t * dz); }
@@ -266,8 +266,9 @@ async function buildTown(W) {
     }
     if (i % 1500 === 0) { progress(30 + 35 * i / W.b.length, "Raising " + W.b.length.toLocaleString() + " buildings"); await wait(); }
   }
-  scene.add(M.siding.build(std(T.siding), true), M.brick.build(std(T.brick), true), M.store.build(std(T.store), true),
-    M.plain.build(std(T.plain), true), M.shingle.build(std(T.shingle), true), M.flat.build(std(T.flat), true));
+  BMESH = [M.siding.build(std(T.siding), true), M.brick.build(std(T.brick), true), M.store.build(std(T.store), true),
+    M.plain.build(std(T.plain), true), M.shingle.build(std(T.shingle), true), M.flat.build(std(T.flat), true)];
+  scene.add(...BMESH);
   progress(66, "Paving the streets"); await wait();
 
   // ground and everything flat on it, textured in world space
@@ -578,7 +579,11 @@ canvas.addEventListener("pointermove", e => {
 canvas.addEventListener("pointerup", e => { if (!drag || drag.id !== e.pointerId) return; if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8 && performance.now() - drag.t < 500) pick(e.clientX, e.clientY); drag = null; });
 canvas.addEventListener("wheel", e => { e.preventDefault(); if (mapView) mapH = Math.max(250, Math.min(2600, mapH * (1 + e.deltaY * 0.001))); else zoom = Math.max(0.5, Math.min(2.5, zoom * (1 + e.deltaY * 0.001))); }, { passive: false });
 const ray = new THREE.Raycaster();
-function pick(cx, cy) { ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera); const h = ray.intersectObjects(MARK.map(m => m.hit), false); if (h.length) openCard(h[0].object.userData.site); }
+function pick(cx, cy) {
+  ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera);
+  if (DAILY.active && !DAILY.done) { const h = ray.intersectObjects(BMESH, false); if (h.length) { const p = h[0].point.clone().addScaledVector(ray.ray.direction, 0.4); const b = buildingAt(p.x, p.z); if (b >= 0) return dailyGuess(b); } return toast("Tap a building to guess it."); }
+  const h = ray.intersectObjects(MARK.map(m => m.hit), false); if (h.length) openCard(h[0].object.userData.site);
+}
 if (TOUCH) {
   const st = $("#stick"), knob = st.firstElementChild; st.hidden = false; let sid = null;
   const set = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
@@ -649,7 +654,7 @@ function hud(dt) {
   const lim = mapView ? 1e9 : mode === "drone" ? 900 : 260; let shown = 0;
   for (const m of MARK) {
     const s = m.s, d = mapView ? 0 : Math.hypot(s.x - px, s.z - pz), tg = s.tag;
-    if (d > lim || shown > (mapView ? 80 : 10) || (mapView && !isScouted(s.id) && mapH > 500)) { tg.hidden = true; continue; }
+    if (!m.g.visible || d > lim || shown > (mapView ? 80 : 10) || (mapView && !isScouted(s.id) && mapH > 500)) { tg.hidden = true; continue; }
     v3.set(s.x, (mapView ? 40 : 14) + 9 * m.lift.scale.y, s.z).project(camera);
     if (v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1) { tg.hidden = true; continue; }
     tg.hidden = false; shown++; tg.style.left = (v3.x + 1) / 2 * innerWidth + "px"; tg.style.top = (1 - v3.y) / 2 * innerHeight + "px"; tg.style.opacity = mapView ? 0.95 : Math.max(0.35, 1 - d / lim);
@@ -666,6 +671,7 @@ function hud(dt) {
   // what can you do right here?
   let at = null; for (const s of SITES) if (Math.hypot(s.x - px, s.z - pz) < 26) { at = s; break; }
   let act = null;
+  if (DAILY.active && !DAILY.done) at = null;
   if (at && !mapView) {
     if (mode === "walk") act = isScouted(at.id) ? { k: "open" + at.id, tx: `${esc(at.name)}<small>You’ve scouted this one</small>`, go: "View", fn: () => openCard(at) } : { k: "scout" + at.id, tx: `You’re at an unknown site<small>Look closer to scout it</small>`, go: "Scout", fn: () => scout(at) };
     else if (mode === "drone") act = { k: "land" + at.id, tx: `A site is below you<small>Land and walk up to scout it</small>`, go: "Land", fn: () => tryMode("walk") };
@@ -726,6 +732,83 @@ function nextTip() {
   t.querySelector("button").onclick = done; t._t = setTimeout(done, 9000); SND.tip();
 }
 
+/* ---------------- the bVille Daily: one lead a day, the same for everyone, 6 guesses ---------------- */
+const DAY0 = new Date(2026, 11, 19); // bVille Daily #1 = Dec 19, 2026
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dailyNo = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return Math.round((d - DAY0) / 864e5) + 1; };
+const DLOG = store.get("bville-daily", {}) || {};
+const DAILY = { active: false, done: false, site: null, target: -1, guesses: [], t0: 0, pins: [] };
+const centroid = i => { const p = BLD[i][3]; let x = 0, z = 0; for (let j = 0; j < p.length; j += 2) { x += p[j]; z += p[j + 1]; } return [x / (p.length / 2), z / (p.length / 2)]; };
+function buildingAt(x, z) { for (const [ox, oz] of [[0, 0], [CELL, 0], [-CELL, 0], [0, CELL], [0, -CELL]]) { const L = BG.get(key(x + ox * 0, z + oz * 0)); if (L) for (const i of L) if (pip(x, z, BLD[i][3])) return i; } let best = -1, bd = 1.2; const L = BG.get(key(x, z)) || []; for (const i of L) { const c = centroid(i), d = Math.hypot(c[0] - x, c[1] - z); if (d < bd) { bd = d; best = i; } } return best; }
+function nearestBuilding(x, z, max = 45) { const i0 = buildingAt(x, z); if (i0 >= 0) return i0; let best = -1, bd = max; for (let ox = -2; ox <= 2; ox++) for (let oz = -2; oz <= 2; oz++) { const L = BG.get(key(x + ox * CELL, z + oz * CELL)); if (L) for (const i of L) { if (BLD[i][0] === 1) continue; const c = centroid(i), d = Math.hypot(c[0] - x, c[1] - z); if (d < bd) { bd = d; best = i; } } } return best; }
+function dailySite() { // a fixed shuffle of the sites that have a lead, one per day
+  const pool = SITES.filter(s => s.clue && !s.lost); let a = 20261219; const rnd2 = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const order = pool.map(s => [rnd2(), s]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  return order[(dailyNo() - 1 + order.length * 100) % order.length];
+}
+const SQ = { g: "🟩", y: "🟨", o: "🟧", r: "🟥" }, SQC = { g: "#4CC38A", y: "#F2C94C", o: "#F2994A", r: "#EB5757" };
+const bearing = (dx, dz) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(((Math.atan2(dx, -dz) * 180 / Math.PI) + 360) % 360 / 45) % 8];
+function startDaily() {
+  if (!SITES.length) return;
+  closeSheet(); if (mapView) toggleMap(false);
+  const s = dailySite(); DAILY.site = s; DAILY.target = nearestBuilding(s.x, s.z); DAILY.active = true;
+  const saved = DLOG[todayKey()];
+  DAILY.guesses = saved ? saved.g.slice() : []; DAILY.done = !!(saved && saved.done); DAILY.t0 = performance.now() - (saved ? saved.ms || 0 : 0);
+  DAILY.pins.forEach(p => scene.remove(p)); DAILY.pins = [];
+  for (const g of DAILY.guesses) addPin(g);
+  MARK.forEach(m => m.g.visible = false); $("#seek").hidden = true; $("#dailybtn").hidden = true;
+  if (!DAILY.done) { if (mode === "drone") tryMode("walk"); [px, pz] = freeSpot(-4, 14); yaw = Math.PI * 0.12; heading = yaw + Math.PI; alt = 60; }
+  paintDaily(); if (DAILY.done) setTimeout(dailyResult, 300);
+  tipFor("daily");
+}
+function addPin(g) {
+  const pin = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: SQC[g.c], transparent: true, depthWrite: false, fog: false }));
+  const c = centroid(g.b); pin.position.set(c[0], BLD[g.b][1] + 6, c[1]); pin.scale.set(10, 10, 1); scene.add(pin); DAILY.pins.push(pin);
+}
+function dailyGuess(b) {
+  if (DAILY.guesses.some(g => g.b === b)) return toast("You already guessed that one.");
+  const t = DAILY.target, c1 = centroid(b), c2 = centroid(t), dx = c2[0] - c1[0], dz = c2[1] - c1[1], d = Math.hypot(dx, dz);
+  const hit = b === t || d < 8;
+  const c = hit ? "g" : d < 150 ? "y" : d < 500 ? "o" : "r";
+  const g = { b, c, d: Math.round(d), dir: hit ? "" : bearing(dx, dz) }; DAILY.guesses.push(g); addPin(g);
+  hit ? SND.scout() : SND.tap();
+  if (hit || DAILY.guesses.length >= 6) finishDaily(hit); else { saveDaily(); paintDaily(); toast(`${fmtDist(d)} away · head ${g.dir}`); }
+}
+function saveDaily() { DLOG[todayKey()] = { n: dailyNo(), g: DAILY.guesses, done: DAILY.done, won: DAILY.won, ms: Math.round(performance.now() - DAILY.t0) }; store.set("bville-daily", DLOG); }
+function streak() { let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (DLOG[k] && DLOG[k].won) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
+function finishDaily(won) {
+  DAILY.done = true; DAILY.won = won; saveDaily();
+  const s = DAILY.site; s.m.g.visible = true;
+  if (won && !isScouted(s.id)) { SCOUTED[s.id] = Date.now(); store.set("bville3d-scouted", SCOUTED); paintSite(s); refreshMe(); }
+  if (won) SND.unlock(); else SND.ticket();
+  paintDaily(); setTimeout(dailyResult, 700);
+}
+function shareText() {
+  const L = DLOG[todayKey()] || {}, sec = Math.round((L.ms || 0) / 1000);
+  return `bVille Daily #${dailyNo()}  🏠 ${L.won ? L.g.length : "X"}/6\n${L.g.map(g => SQ[g.c]).join("")}\n⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}   🔥 ${streak()}-day streak\nplaybville.com`;
+}
+function dailyResult() {
+  const s = DAILY.site, L = DLOG[todayKey()] || {};
+  sheet(`<article class="card dresult" role="dialog" aria-modal="true" aria-label="Today’s result">
+    <div class="ph">${s.photo ? `<img src="img/${esc(s.photo)}.jpg" alt="${esc(s.name)}">` : `<div class="q">?</div>`}<span class="glass chip mono">bVILLE DAILY #${dailyNo()}</span></div>
+    <div class="k mono ${L.won ? "" : "u"}">${L.won ? `FOUND IN ${L.g.length} · ${streak()}-DAY STREAK` : "NOT TODAY. NEW LEAD TOMORROW."}</div>
+    <h2>${esc(s.name)}</h2><p class="a">${s.year ? "Built " + esc(s.year) : ""}</p>
+    <pre>${esc(shareText())}</pre>
+    <div class="row"><button class="btn w" type="button" id="dshare">Share result</button><button class="btn" type="button" id="dclose">Keep exploring</button></div>
+    <p class="note">The share doesn’t give away the building. A new lead drops at midnight.</p></article>`);
+  $("#dshare").onclick = () => share(shareText()); $("#dclose").onclick = () => { closeSheet(); endDaily(); }; $("#dshare").focus();
+}
+function endDaily() { DAILY.active = false; DAILY.pins.forEach(p => scene.remove(p)); DAILY.pins = []; MARK.forEach(m => m.g.visible = true); $("#seek").hidden = false; $("#daily").hidden = true; $("#dailybtn").hidden = false; $("#dailybtn").textContent = DLOG[todayKey()]?.done ? "Today’s Daily: done ✓" : "Today’s bVille Daily"; }
+function paintDaily() {
+  const s = DAILY.site, el = $("#daily"); el.hidden = false;
+  el.innerHTML = `<div class="hd mono"><span><b>bVille Daily #${dailyNo()}</b> · ${DAILY.guesses.length}/6</span><button type="button" id="dexit" style="background:none;border:0;color:var(--mute);cursor:pointer;font:inherit">${DAILY.done ? "Close" : "Exit"}</button></div>
+    <p class="ld">${esc(s.clue)}</p>
+    ${DAILY.guesses.length ? `<div class="gs">${DAILY.guesses.map(g => `<span class="g"><i style="background:${SQC[g.c]}"></i>${g.c === "g" ? "Found!" : fmtDist(g.d) + " " + g.dir}</span>`).join("")}</div>` : `<div class="how">Find the building, then tap it to guess. 6 tries.</div>`}`;
+  $("#dexit").onclick = () => DAILY.done ? endDaily() : (endDaily(), toast("Your Daily is saved. Come back any time today."));
+}
+$("#dailybtn").onclick = startDaily;
+TIP_TEXT.daily = ["Today’s lead is at the top.", "Explore, then tap the building you think it is. Colors tell you how close you are."];
+
 /* ---------------- main loop ---------------- */
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
@@ -761,7 +844,8 @@ function frame(now) {
     requestAnimationFrame(t => { t0 = t; frame(t); });
     setTimeout(() => $("#load").classList.add("out"), 300);
     canvas.focus();
-    setTimeout(() => tipFor("start"), 1400); setTimeout(() => tipFor("seek"), 1500);
+    $("#dailybtn").hidden = false; if (DLOG[todayKey()]?.done) $("#dailybtn").textContent = "Today’s Daily: done ✓";
+    if (QS.has("daily")) startDaily(); else { setTimeout(() => tipFor("start"), 1400); setTimeout(() => tipFor("seek"), 1500); }
   } catch (e) {
     console.error(e);
     fail(e.message === "map" ? "Couldn’t load the map of Birmingham right now. <a href=\"\">Try again</a>." : "Something went wrong starting the 3D view (" + esc(e.message) + "). <a href=\"/\">Back to bVille</a>");

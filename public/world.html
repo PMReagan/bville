@@ -119,6 +119,18 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .handles{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .handles button{min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);font-family:var(--mono);font-size:15px;cursor:pointer;text-align:left;padding:0 16px}
 .handles button:hover,.handles button:focus-visible{background:#fff;color:#0B0B0C}
+.daily{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:min(420px,calc(100vw - 230px));border-radius:20px;padding:10px 14px}
+.daily .hd{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute)}
+.daily .hd b{color:#fff;font-weight:500}
+.daily .ld{margin:6px 0 0;font-size:14px;line-height:1.35}
+.daily .gs{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.daily .g{font-family:var(--mono);font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);display:inline-flex;gap:5px;align-items:center}
+.daily .g i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.daily .how{margin-top:6px;font-size:11px;color:var(--mute)}
+@media (max-width:640px){.daily{top:calc(118px + env(safe-area-inset-top));width:calc(100vw - 20px)}}
+.dresult pre{font-family:var(--mono);font-size:15px;line-height:1.5;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;margin:14px 0 0;white-space:pre-wrap}
+.dbtn{position:fixed;z-index:10;left:10px;bottom:calc(66px + env(safe-area-inset-bottom));border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;color:#fff}
+@media (pointer:coarse){.dbtn{left:auto;right:10px;bottom:calc(70px + env(safe-area-inset-bottom))}}
 @media (max-width:520px){.modes button{width:44px}.modes button span{display:none}}
 </style>
 </head>
@@ -163,6 +175,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 <button class="glass action" id="action" type="button" hidden><span class="tx" id="actiontx"></span><span class="go" id="actiongo">Go</span></button>
 <div class="glass stick" id="stick" hidden><i></i></div>
 <div class="updown" id="updown" hidden><button class="glass" type="button" id="up" aria-label="Climb">▲</button><button class="glass" type="button" id="dn" aria-label="Descend">▼</button></div>
+<section class="glass daily" id="daily" hidden aria-live="polite"></section>
+<button class="glass dbtn" id="dailybtn" type="button" hidden>Today’s bVille Daily</button>
 <div class="sheet" id="sheet" hidden><div id="sheetbody"></div></div>
 <div class="glass tip" id="tip" hidden role="status"></div>
 <div class="glass toast" id="toast" hidden role="status"></div>
