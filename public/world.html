@@ -3,117 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>bVille in 3D · Birmingham, Michigan</title>
-<meta name="description" content="Walk, bike or float a balloon over Birmingham, Michigan in 3D and find its 78 historic sites.">
-<meta name="theme-color" content="#1B1430">
-<meta property="og:title" content="bVille in 3D">
-<meta property="og:description" content="Walk, bike or float over Birmingham in 3D. Find them before the bulldozers do.">
+<title>bVille · Explore Birmingham in 3D</title>
+<meta name="description" content="Walk, cruise a golf cart, fly a drone or drive a supercar through Birmingham, Michigan in 3D and find its 78 historic sites.">
+<meta name="theme-color" content="#0B0B0C">
+<meta property="og:title" content="bVille · Birmingham in 3D">
+<meta property="og:description" content="78 buildings are hiding in plain sight. Walk, cart, fly or drive to find them.">
 <meta property="og:image" content="https://bville-expedition.netlify.app/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 28%22%3E%3Cpath d=%22M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-9 1 3 2 4 3 4-1-4 0-7 1-10z%22 fill=%22%23FF7A3D%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230B0B0C%22/%3E%3Cpath d=%22M8 24V14l8-7 8 7v10z%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.4%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <script type="importmap">{"imports":{"three":"./vendor/three-0.170.0.module.min.js"}}</script>
 <style>
-:root{
-  --night:#0E1719;--ink:#1B1430;--bone:#EFE7D6;--dust:#A9B3AF;--torch:#F0A73A;--ember:#E0592E;--jade:#4FB38A;--flame:#FF7A3D;
-  --f-display:"Alfa Slab One","Rockwell",Georgia,serif;--f-label:"Barlow Condensed","Arial Narrow",sans-serif;--f-body:"Figtree",system-ui,sans-serif;
-  color-scheme:dark;
-}
+:root{--ink:#0B0B0C;--fg:#F5F5F4;--mute:rgba(245,245,244,.66);--mint:#9EF0B8;--gold:#F0C36A;--f:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:var(--f-body);overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font-family:var(--f);overscroll-behavior:none}
 [hidden]{display:none!important}
-canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button{font:inherit;color:inherit}
-.lbl{font-family:var(--f-label);font-weight:600;letter-spacing:.16em;text-transform:uppercase}
-
-/* ---------- loading: a street of houses that light up one by one ---------- */
-#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:
-  radial-gradient(120% 80% at 50% 100%,rgba(255,122,61,.35),transparent 60%),linear-gradient(#1B1430,#2B1D45 55%,#5A2E3E);transition:opacity .8s}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+.glass{background:rgba(18,18,20,.42);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.16)}
+#load{position:fixed;inset:0;z-index:50;overflow:hidden;background:#111;transition:opacity .9s}
 #load.out{opacity:0;pointer-events:none}
-#load .coord{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;font-size:12px;color:rgba(239,231,214,.6)}
-#load .in{width:min(560px,90vw);text-align:center}
-#load h1{font-family:var(--f-display);font-weight:400;margin:0;font-size:clamp(54px,14vw,96px);line-height:1;
-  background:linear-gradient(180deg,#FFE3A6,#F0A73A 55%,#FF7A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
-#load h1 small{display:block;font-family:var(--f-label);font-size:.24em;letter-spacing:.5em;color:var(--bone);-webkit-text-fill-color:var(--bone);margin-top:6px}
-.street{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:34px 0 18px;height:64px}
-.street svg{width:clamp(22px,6vw,38px);height:auto;transition:transform .35s}
-.street svg path{fill:rgba(239,231,214,.08);stroke:rgba(239,231,214,.28);stroke-width:1.2;transition:fill .35s,stroke .35s}
-.street svg.on path{fill:var(--torch);stroke:#FFE3A6;filter:drop-shadow(0 0 6px rgba(255,170,60,.8))}
-.street svg.on{transform:translateY(-3px)}
-.street svg .win{fill:rgba(0,0,0,0);stroke:none}
-.street svg.on .win{fill:#3A1F0C}
-.bar{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dust)}
-.bar b{font-family:var(--f-display);font-weight:400;font-size:34px;color:var(--torch);letter-spacing:0}
-.log{margin-top:10px;text-align:left;font-size:12px;color:rgba(239,231,214,.45);min-height:60px;line-height:1.7}
-.log i{font-style:normal;color:var(--jade);margin-right:8px}
-.err{color:#FFB199;font-size:14px;margin-top:14px;letter-spacing:.02em;text-transform:none;font-family:var(--f-body)}
-
-/* ---------- HUD ---------- */
+#load img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:no-preference){#load img{animation:pan 16s ease-in-out infinite alternate}@keyframes pan{from{object-position:10% 50%;transform:scale(1.08)}to{object-position:90% 50%;transform:scale(1)}}}
+#load .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.88))}
+#load .in{position:absolute;left:0;right:0;bottom:0;padding:0 24px calc(34px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+#load .top{position:absolute;top:calc(18px + env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.live{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px}
+.live i{width:7px;height:7px;border-radius:50%;background:#FF453A}
+@media (prefers-reduced-motion:no-preference){.live i{animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}}
+#load h1{margin:0;font-weight:300;font-size:clamp(36px,9vw,56px);line-height:1;letter-spacing:-.045em}
+#load .bar{margin-top:26px;height:2px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+#load .st{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--mute)}
+.err{margin-top:14px;font-size:14px;color:#FFB199}
+.err a{color:#fff}
 .hud{position:fixed;z-index:10;pointer-events:none}
 .hud *{pointer-events:auto}
-.top{top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.pill{background:rgba(20,14,36,.72);border:1px solid rgba(240,167,58,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:12px;padding:7px 12px}
-.back{display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--bone);font-family:var(--f-display);font-size:20px;line-height:1}
-.back svg{width:14px}
-.where{font-size:12px;color:var(--dust);margin-top:6px;max-width:58vw}
-.where b{display:block;color:var(--bone);font-size:15px;letter-spacing:.06em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.modes{display:flex;gap:4px;padding:4px}
-.modes button{background:none;border:0;border-radius:9px;padding:6px 9px;cursor:pointer;color:var(--dust);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
-.modes button svg{width:22px;height:22px}
-.modes button[aria-pressed="true"]{background:var(--torch);color:#2A1604}
-.score{margin-top:6px;float:right;font-size:12px;color:var(--dust);padding:4px 10px}
-.score b{color:var(--torch);font-family:var(--f-display);font-weight:400;font-size:18px;letter-spacing:0}
+.top{top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.pill{border-radius:16px;padding:8px 12px}
+.brand{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-weight:600;font-size:18px;letter-spacing:-.04em;border-radius:999px;padding:7px 14px}
+.where{font-size:10px;color:var(--mute);max-width:56vw}
+.where b{display:block;color:#fff;font-family:var(--f);font-weight:500;font-size:14px;letter-spacing:-.01em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modes{display:flex;gap:3px;padding:4px;border-radius:18px}
+.modes button{position:relative;background:none;border:0;border-radius:13px;width:54px;height:50px;cursor:pointer;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px}
+.modes button svg{width:21px;height:21px}
+.modes button[aria-pressed="true"]{background:#fff;color:#0B0B0C}
+.modes button.locked{opacity:.4}
+.modes button .lk{position:absolute;top:4px;right:6px;width:10px;height:10px}
+.me{margin-top:6px;float:right;text-align:right;font-size:11px;border-radius:14px;padding:7px 11px}
+.me b{font-family:var(--f);font-weight:500;font-size:14px;color:#fff;letter-spacing:-.01em}
+.me span{display:block;color:var(--mute);margin-top:1px}
 .bottom{left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
-.seek{display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid rgba(240,167,58,.45);color:var(--bone);text-align:left;min-width:0}
-.seek .arrow{width:30px;height:30px;flex:none;border-radius:50%;background:var(--torch);display:grid;place-items:center;transition:transform .2s linear}
-.seek .arrow svg{width:16px;fill:#2A1604}
-.seek .t{display:block;font-size:11px;color:var(--dust)}
-.seek .n{display:block;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-.iconbtn{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;cursor:pointer;color:var(--bone)}
-.iconbtn svg{width:22px;height:22px}
-.iconbtn[aria-pressed="true"]{background:var(--torch);color:#2A1604}
-.osm{position:fixed;right:8px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:9;font-size:10px;color:rgba(239,231,214,.55);text-decoration:none}
-.keys{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;font-size:11px;color:rgba(239,231,214,.6);line-height:1.7;pointer-events:none}
-.keys kbd{font-family:var(--f-label);border:1px solid rgba(239,231,214,.35);border-radius:4px;padding:0 4px;margin-right:2px;color:var(--bone)}
-.near{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;padding:10px 14px;cursor:pointer;
-  background:linear-gradient(90deg,rgba(255,122,61,.92),rgba(240,167,58,.92));color:#2A1604;border:0;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-weight:700;max-width:92vw}
-.near small{display:block;font-weight:500;font-size:12px}
-
-@media (pointer:coarse){.near{bottom:auto;top:calc(118px + env(safe-area-inset-top))}}
-/* site labels floating over markers */
+.seek{display:flex;align-items:center;gap:10px;cursor:pointer;color:#fff;text-align:left;border-radius:999px;padding:6px 16px 6px 6px;min-width:0}
+.seek .arrow{width:34px;height:34px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center}
+.seek .arrow svg{width:15px;fill:#0B0B0C}
+.seek .t{display:block;font-size:10px;color:var(--mute)}
+.seek .n{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
+.iconbtn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn[aria-pressed="true"]{background:#fff;color:#0B0B0C}
+.keys{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;font-size:10px;color:rgba(255,255,255,.7);line-height:1.9;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.keys kbd{font-family:var(--mono);border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:0 4px;margin-right:2px;color:#fff}
+.osm{position:fixed;right:10px;bottom:calc(3px + env(safe-area-inset-bottom));z-index:9;font-size:9px;color:rgba(255,255,255,.55);text-decoration:none}
+.action{position:fixed;z-index:11;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;cursor:pointer;max-width:94vw;color:#fff}
+.action .tx{font-size:13px;line-height:1.25;text-align:left}
+.action .tx small{display:block;color:var(--mute);font-size:11px}
+.action .go{flex:none;height:40px;padding:0 16px;border-radius:999px;background:#fff;color:#0B0B0C;font-weight:600;font-size:14px;display:grid;place-items:center}
+@media (pointer:coarse){.action{bottom:auto;top:calc(124px + env(safe-area-inset-top))}}
+@media (pointer:coarse){.tip{top:calc(196px + env(safe-area-inset-top))}}
 #labels{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.tag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:var(--f-label);font-weight:600;letter-spacing:.06em;font-size:13px;
-  padding:2px 8px;border-radius:8px;background:rgba(20,14,36,.66);color:var(--bone);border:1px solid rgba(239,231,214,.2)}
-.tag.f{border-color:rgba(240,167,58,.7);color:#FFE3A6}
-.tag.u{color:var(--dust);font-style:italic}
-
-/* touch controls */
-.stick{position:fixed;z-index:12;left:calc(18px + env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;
-  background:rgba(20,14,36,.35);border:1px solid rgba(239,231,214,.25);touch-action:none}
-.stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(240,167,58,.85);box-shadow:0 0 18px rgba(255,150,50,.6)}
-.updown{position:fixed;z-index:12;right:calc(16px + env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-.updown button{width:56px;height:56px;border-radius:50%;border:1px solid rgba(239,231,214,.3);background:rgba(20,14,36,.55);font-size:22px;touch-action:none}
-
-/* site card */
-.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,6,20,.35)}
-.card{width:min(460px,100%);max-height:86vh;overflow:auto;background:linear-gradient(#22183A,#1A1230);border:1px solid rgba(240,167,58,.35);border-bottom:0;border-radius:20px 20px 0 0;
-  padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.45);animation:up .28s ease-out}
+.tag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:rgba(18,18,20,.55);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.tag.u{color:rgba(255,255,255,.78);font-weight:400}
+.tag.s{border-color:rgba(158,240,184,.7)}
+.tag.f{border-color:rgba(240,195,106,.8)}
+.tag.car{background:#fff;color:#0B0B0C}
+.stick{position:fixed;z-index:12;left:calc(18px + env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;touch-action:none}
+.stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.92)}
+.updown{position:fixed;z-index:12;right:calc(16px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.updown button{width:54px;height:54px;border-radius:50%;font-size:20px;touch-action:none}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4)}
+.sheet.mid{align-items:center}
+.card{width:min(440px,100%);max-height:88vh;overflow:auto;background:#141416;border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .28s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
-@media (min-width:700px){.sheet{align-items:center}.card{border-radius:20px;border-bottom:1px solid rgba(240,167,58,.35)}}
-.card .k{font-size:12px;color:var(--torch)}
-.card h2{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.05;margin:4px 0 4px}
-.card h2.u{color:var(--dust)}
-.card .a{color:var(--dust);font-size:14px;margin:0}
-.card .ph{margin:12px 0;border-radius:12px;overflow:hidden;background:#0c0818;aspect-ratio:4/3;display:grid;place-items:center}
-.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.card .ph.q{font-family:var(--f-display);font-size:64px;color:rgba(240,167,58,.5);background:radial-gradient(circle at 50% 40%,#3a2550,#140d24)}
-.card .lead{border-left:3px solid var(--torch);padding:4px 0 4px 12px;margin:12px 0;font-size:16px}
-.card .lead span{display:block;font-size:11px;color:var(--torch);margin-bottom:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn{flex:1 1 auto;min-height:46px;border-radius:12px;border:1px solid rgba(239,231,214,.25);background:rgba(255,255,255,.06);padding:10px 14px;cursor:pointer;text-align:center;text-decoration:none;color:var(--bone);font-weight:700;display:grid;place-items:center}
-.btn.go{background:linear-gradient(90deg,#FF7A3D,#F0A73A);color:#2A1604;border:0}
-.note{font-size:12px;color:var(--dust);margin-top:12px}
-@media (max-width:520px){.modes button span{display:none}.modes button{padding:7px}}
+@media (min-width:700px){.sheet{align-items:center}.card{border-radius:26px;border-bottom:1px solid rgba(255,255,255,.12)}}
+.card .ph{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#222}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .ph .q{position:absolute;inset:0;display:grid;place-items:center;font-weight:300;font-size:64px;color:rgba(255,255,255,.25);background:radial-gradient(circle at 50% 40%,#2a2a30,#141416)}
+.card .ph .chip{position:absolute;left:10px;top:10px;font-size:10px;padding:5px 9px;border-radius:999px}
+.card .k{margin-top:14px;font-size:11px;color:var(--mint)}
+.card .k.f{color:var(--gold)}
+.card .k.u{color:var(--mute)}
+.card h2{margin:4px 0 2px;font-weight:400;font-size:28px;letter-spacing:-.035em;line-height:1.05}
+.card .a{margin:0;color:var(--mute);font-size:14px}
+.card .lead{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);font-size:15px;line-height:1.45}
+.card .lead span{display:block;font-size:10px;color:var(--mute);margin-bottom:3px}
+.row{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1 1 auto;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);padding:10px 14px;cursor:pointer;text-decoration:none;color:#fff;font-weight:500;font-size:14px;display:grid;place-items:center;text-align:center}
+.btn.w{background:#fff;color:#0B0B0C;border:0;font-weight:600}
+.note{font-size:12px;color:var(--mute);margin:12px 4px 0;line-height:1.45}
+.ticket{width:min(360px,92vw);background:#F7F3E8;color:#1A1A1A;border-radius:8px;padding:18px 18px 16px;font-family:var(--mono);box-shadow:0 30px 80px rgba(0,0,0,.5);animation:up .3s ease-out}
+.ticket .h{display:flex;justify-content:space-between;font-size:10px;border-bottom:2px dashed #999;padding-bottom:10px}
+.ticket h3{margin:12px 0 2px;font-family:var(--f);font-weight:600;font-size:22px;letter-spacing:-.02em;color:#B3261E}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;margin:12px 0}
+.ticket dt{color:#555}
+.ticket dd{margin:0}
+.ticket .fine{font-family:var(--f);font-size:34px;font-weight:600;letter-spacing:-.03em}
+.ticket .btn{color:#1A1A1A;border-color:rgba(26,26,26,.35);background:transparent}
+.ticket .btn.w{background:#1A1A1A;color:#fff}
+.tip{position:fixed;z-index:20;left:50%;transform:translateX(-50%);top:calc(122px + env(safe-area-inset-top));width:min(390px,92vw);border-radius:20px;padding:14px 14px 14px 16px;display:flex;gap:12px;align-items:center;animation:up .3s ease-out}
+.tip p{margin:0;font-size:14px;line-height:1.4;flex:1}
+.tip p small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.tip button{flex:none;border:0;background:#fff;color:#0B0B0C;border-radius:999px;font-weight:600;font-size:13px;padding:8px 13px;cursor:pointer}
+.toast{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;font-size:13px;animation:up .25s ease-out;max-width:92vw;text-align:center}
+.handles{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.handles button{min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);font-family:var(--mono);font-size:15px;cursor:pointer;text-align:left;padding:0 16px}
+.handles button:hover,.handles button:focus-visible{background:#fff;color:#0B0B0C}
+@media (max-width:520px){.modes button{width:44px}.modes button span{display:none}}
 </style>
 </head>
 <body>
@@ -121,649 +127,46 @@ button{font:inherit;color:inherit}
 <div id="labels" aria-hidden="true"></div>
 
 <section id="load" aria-live="polite">
-  <div class="coord lbl">42.5468° N · 83.2147° W · Birmingham, Michigan</div>
+  <img src="img/downtown/img2/8-ford-135-nw-stitch.jpg" alt="">
+  <div class="shade"></div>
+  <div class="top"><span style="font-weight:600;font-size:20px;letter-spacing:-.04em">bVille</span><span class="glass live mono"><i></i>LIVE · BIRMINGHAM</span></div>
   <div class="in">
-    <h1>bVille<small>in 3D</small></h1>
-    <div class="street" id="street"></div>
-    <div class="bar lbl"><span id="phase">Surveying the town</span><b><span id="pct">0</span>%</b></div>
-    <div class="log lbl" id="log"></div>
+    <div class="mono" style="font-size:11px;color:var(--mute)">42.5468° N · 83.2147° W</div>
+    <h1 style="margin-top:8px">78 buildings are hiding in plain sight.</h1>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="st mono"><span id="phase">Loading Birmingham</span><span><span id="pct">0</span>%</span></div>
     <div class="err" id="err" hidden></div>
   </div>
 </section>
 
 <div class="hud top" hidden id="hudtop">
   <div>
-    <a class="pill back" href="/" title="Back to the bVille map"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-9 1 3 2 4 3 4-1-4 0-7 1-10z" fill="#FF7A3D"/></svg>bVille</a>
-    <div class="pill where lbl" style="margin-top:6px"><span id="wherek">On</span><b id="where">Birmingham</b></div>
+    <a class="glass brand" href="/" title="Back to the bVille map">bVille</a>
+    <div class="glass pill where mono" style="margin-top:6px"><span id="wherek">ON</span><b id="where">Birmingham</b></div>
   </div>
   <div>
-    <div class="pill modes" role="group" aria-label="How to get around">
-      <button type="button" data-mode="walk" aria-pressed="true" title="Walk (1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v5M8 12l3-4 4 2 3 3M11 15l-1-4"/></svg><span class="lbl">Walk</span></button>
-      <button type="button" data-mode="bike" aria-pressed="false" title="Bike (2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M12 16.5L9 9M15 9l-1-3h-2"/></svg><span class="lbl">Bike</span></button>
-      <button type="button" data-mode="balloon" aria-pressed="false" title="Balloon (3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 4 4 7 5 8h4c1-1 5-4 5-8a7 7 0 0 0-7-7z"/><path d="M10 17l.5 3h3l.5-3M12 2v15"/></svg><span class="lbl">Balloon</span></button>
-    </div>
-    <div class="pill score lbl">Found <b id="nfound">0</b> / 78</div>
+    <div class="glass modes" role="group" aria-label="How to get around" id="modes"></div>
+    <div class="glass me mono"><b id="handle">…</b><span id="title">0 / 78 · Fresh</span></div>
   </div>
 </div>
 
 <div class="hud bottom" hidden id="hudbot">
-  <button class="pill seek" id="seek" type="button" title="Nearest site you haven’t found (tap for its lead)">
+  <button class="glass seek" id="seek" type="button" title="Nearest site you haven’t scouted">
     <span class="arrow" id="arrow"><svg viewBox="0 0 16 16"><path d="M8 1l6 13-6-3-6 3z"/></svg></span>
-    <span style="min-width:0"><span class="t lbl" id="seekt">Nearest site</span><span class="n" id="seekn">…</span></span>
+    <span style="min-width:0"><span class="t mono" id="seekt">NEAREST SITE</span><span class="n" id="seekn">…</span></span>
   </button>
-  <button class="pill iconbtn" id="mapbtn" type="button" aria-pressed="false" title="Town map (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <button class="glass iconbtn" id="sndbtn" type="button" aria-pressed="false" aria-label="Mute sound"></button>
+  <button class="glass iconbtn" id="mapbtn" type="button" aria-pressed="false" aria-label="Town map (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
 </div>
+<div class="keys" id="keys" hidden><kbd>WASD</kbd> move · <kbd>Shift</kbd> faster · drag to look<br><kbd>1</kbd>–<kbd>4</kbd> walk · cart · drone · GT · <kbd>Space</kbd><kbd>C</kbd> up/down · <kbd>E</kbd> act · <kbd>M</kbd> map</div>
 <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map data © OpenStreetMap contributors</a>
-<div class="keys" id="keys" hidden><kbd>W A S D</kbd> move · <kbd>Shift</kbd> faster · drag to look<br><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> walk / bike / balloon · <kbd>Space</kbd><kbd>C</kbd> up / down · <kbd>M</kbd> map</div>
-<button class="near" id="near" type="button" hidden></button>
-<div class="stick" id="stick" hidden><i></i></div>
-<div class="updown" id="updown" hidden><button type="button" id="up" aria-label="Rise">▲</button><button type="button" id="dn" aria-label="Sink">▼</button></div>
-<div class="sheet" id="sheet" hidden><article class="card" id="card" role="dialog" aria-modal="true"></article></div>
+<button class="glass action" id="action" type="button" hidden><span class="tx" id="actiontx"></span><span class="go" id="actiongo">Go</span></button>
+<div class="glass stick" id="stick" hidden><i></i></div>
+<div class="updown" id="updown" hidden><button class="glass" type="button" id="up" aria-label="Climb">▲</button><button class="glass" type="button" id="dn" aria-label="Descend">▼</button></div>
+<div class="sheet" id="sheet" hidden><div id="sheetbody"></div></div>
+<div class="glass tip" id="tip" hidden role="status"></div>
+<div class="glass toast" id="toast" hidden role="status"></div>
 
-<script type="module">
-import * as THREE from "three";
-import { pack, QUERY, MIRRORS, toXZ } from "./world-pack.js";
-
-const $ = s => document.querySelector(s);
-const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const TOUCH = matchMedia("(pointer: coarse)").matches;
-const LOWPOWER = TOUCH || (navigator.hardwareConcurrency || 4) <= 4;
-const wait = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-
-/* ---------------- loading screen ---------------- */
-const HOUSE = '<svg viewBox="0 0 30 34"><path d="M3 15L15 3l12 12v17H3z"/><rect class="win" x="8" y="18" width="5" height="5"/><rect class="win" x="17" y="18" width="5" height="5"/><rect class="win" x="12.5" y="26" width="5" height="6"/></svg>';
-$("#street").innerHTML = Array.from({ length: 12 }, (_, i) => HOUSE.replace("<svg", `<svg style="height:${[26, 32, 28, 36, 30, 34, 38, 30, 34, 28, 32, 26][i]}px"`)).join("");
-const houses = [...$("#street").children];
-function progress(p, phase, line) {
-  p = Math.max(0, Math.min(100, Math.round(p)));
-  $("#pct").textContent = p; if (phase) $("#phase").textContent = phase;
-  houses.forEach((h, i) => h.classList.toggle("on", p >= (i + 1) * 100 / 12 - 0.01));
-  if (line) { const d = document.createElement("div"); d.innerHTML = "<i>OK</i>" + esc(line); const L = $("#log"); L.prepend(d); while (L.children.length > 3) L.lastChild.remove(); }
-}
-function fail(msg) { const e = $("#err"); e.hidden = false; e.innerHTML = msg; }
-
-/* ---------------- data ---------------- */
-async function loadWorld() {
-  progress(4, "Surveying the town");
-  try {
-    const r = await fetch("world-data.json", { cache: "no-cache" });
-    if (r.ok) { const d = await r.json(); if (d && d.b) return d; }
-  } catch (e) {}
-  // Fallback: ask OpenStreetMap directly from this browser
-  progress(8, "Asking OpenStreetMap for the town (first visit can take a minute)");
-  for (const m of MIRRORS) {
-    try {
-      const r = await fetch(m, { method: "POST", body: "data=" + encodeURIComponent(QUERY), headers: { "content-type": "application/x-www-form-urlencoded" } });
-      if (r.ok && (r.headers.get("content-type") || "").includes("json")) { const d = pack(await r.json()); if (d.b.length > 500) return d; }
-    } catch (e) {}
-  }
-  throw new Error("map");
-}
-let FOUND = {};
-try { FOUND = JSON.parse(localStorage.getItem("bville-exp-found") || "{}") || {}; } catch (e) {}
-const isFound = id => !!FOUND[id];
-
-/* ---------------- renderer, scene, sky ---------------- */
-const canvas = $("#gl");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOWPOWER, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LOWPOWER ? 1.5 : 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = !LOWPOWER; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene();
-const HORIZON = new THREE.Color("#F3A867");
-scene.fog = new THREE.Fog(new THREE.Color("#D99A7A"), 260, 1500);
-const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 9000);
-
-{ // sunset sky dome in bVille colors: indigo overhead, plum, ember at the horizon
-  const g = new THREE.SphereGeometry(6000, 32, 16);
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {},
-    vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-    fragmentShader: `varying vec3 p; void main(){ float h = p.y;
-      vec3 top = vec3(.13,.09,.27), mid = vec3(.48,.25,.42), hor = vec3(1.,.62,.36), low = vec3(.85,.55,.42);
-      vec3 c = h > .25 ? mix(mid, top, smoothstep(.25,.75,h)) : h > 0. ? mix(hor, mid, smoothstep(0.,.25,h)) : low;
-      float sun = pow(max(dot(p, normalize(vec3(-.55,.12,.6))),0.), 180.); c += vec3(1.,.8,.5)*sun*1.4;
-      float glow = pow(max(dot(p, normalize(vec3(-.55,.12,.6))),0.), 6.); c += vec3(.35,.15,.05)*glow*smoothstep(.5,0.,h);
-      gl_FragColor = vec4(c,1.); }` });
-  const sky = new THREE.Mesh(g, m); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky); scene.userData.sky = sky;
-}
-scene.add(new THREE.HemisphereLight(0xFFD9B8, 0x4A5A3A, 1.25));
-const sun = new THREE.DirectionalLight(0xFFC48A, 2.1);
-sun.position.set(-550, 160, 600); scene.add(sun); scene.add(sun.target);
-if (renderer.shadowMap.enabled) {
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  const c = sun.shadow.camera; c.left = -160; c.right = 160; c.top = 160; c.bottom = -160; c.near = 10; c.far = 1400; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.4;
-}
-const SUN_DIR = sun.position.clone().normalize();
-
-/* ---------------- geometry helpers ---------------- */
-class Mesher { // collects non-indexed triangles with colors + uvs
-  constructor() { this.p = []; this.c = []; this.u = []; }
-  tri(a, b, c, col, ua = [0.05, 0.05], ub = ua, uc = ua) {
-    this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    for (let i = 0; i < 3; i++) this.c.push(col.r, col.g, col.b);
-    this.u.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]);
-  }
-  triUp(a, b, c, col) { // flips so the face points up
-    const ux = b[0] - a[0], uz = b[2] - a[2], vx = c[0] - a[0], vz = c[2] - a[2];
-    if (uz * vx - ux * vz < 0) this.tri(a, c, b, col); else this.tri(a, b, c, col);
-  }
-  triOut(a, b, c, col, ctr) { // flips so the face points away from ctr
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const m = [(a[0] + b[0] + c[0]) / 3 - ctr[0], (a[1] + b[1] + c[1]) / 3 - ctr[1], (a[2] + b[2] + c[2]) / 3 - ctr[2]];
-    if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) this.tri(a, c, b, col); else this.tri(a, b, c, col);
-  }
-  quadOut(a, b, c, d, col, ctr) { this.triOut(a, b, c, col, ctr); this.triOut(a, c, d, col, ctr); }
-  build(mat, shadows) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(this.u, 2));
-    g.computeVertexNormals(); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = !!shadows; m.matrixAutoUpdate = false; return m;
-  }
-}
-const C = h => new THREE.Color(h);
-const signedArea = p => { let a = 0; for (let i = 0, n = p.length; i < n; i += 2) { const j = (i + 2) % n; a += p[i] * p[j + 1] - p[j] * p[i + 1]; } return a / 2; };
-const hash = (x, z) => { let h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h); };
-function pip(x, z, p) { let inside = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const xi = p[i], zi = p[i + 1], xj = p[j], zj = p[j + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside; } return inside; }
-function flatPoly(m, p, y, col) {
-  const v = []; for (let i = 0; i < p.length; i += 2) v.push(new THREE.Vector2(p[i], p[i + 1]));
-  let tris; try { tris = THREE.ShapeUtils.triangulateShape(v, []); } catch (e) { return; }
-  for (const [a, b, c] of tris) m.triUp([v[a].x, y, v[a].y], [v[b].x, y, v[b].y], [v[c].x, y, v[c].y], col);
-}
-// minimum-area oriented box around a footprint, for roofs
-function obb(p) {
-  let best = null;
-  for (let i = 0; i < p.length; i += 2) {
-    const j = (i + 2) % p.length, dx = p[j] - p[i], dz = p[j + 1] - p[i + 1], L = Math.hypot(dx, dz); if (L < 0.5) continue;
-    const ux = dx / L, uz = dz / L; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
-    for (let k = 0; k < p.length; k += 2) { const a = p[k] * ux + p[k + 1] * uz, b = -p[k] * uz + p[k + 1] * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
-    const A = (a1 - a0) * (b1 - b0); if (!best || A < best.A) best = { A, ux, uz, a0, a1, b0, b1 };
-  }
-  return best;
-}
-
-/* ---------------- spatial grids ---------------- */
-const CELL = 24;
-const key = (x, z) => (Math.floor(x / CELL) + 4000) * 10000 + (Math.floor(z / CELL) + 4000);
-function gridAdd(G, p, idx, pad = 0) {
-  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
-  for (let gx = Math.floor((x0 - pad) / CELL); gx <= Math.floor((x1 + pad) / CELL); gx++)
-    for (let gz = Math.floor((z0 - pad) / CELL); gz <= Math.floor((z1 + pad) / CELL); gz++) {
-      const k = (gx + 4000) * 10000 + (gz + 4000); (G.get(k) || G.set(k, []).get(k)).push(idx);
-    }
-}
-const BG = new Map(); let BLD = [];          // buildings
-const RG = new Map(); let SEG = [];          // road segments [x1,z1,x2,z2,halfWidth,nameIdx,cls]
-function blocked(x, z) { const L = BG.get(key(x, z)); if (!L) return false; for (const i of L) if (pip(x, z, BLD[i][3])) return true; return false; }
-function segDist(x, z, s) { const dx = s[2] - s[0], dz = s[3] - s[1], L2 = dx * dx + dz * dz || 1; let t = ((x - s[0]) * dx + (z - s[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - s[0] - t * dx, z - s[1] - t * dz); }
-function nearestRoad(x, z, named = true) {
-  let best = null, bd = 1e9;
-  for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
-    const L = RG.get(key(x + ox * CELL, z + oz * CELL)); if (!L) continue;
-    for (const i of L) { const s = SEG[i]; if (named && s[5] < 0) continue; const d = segDist(x, z, s); if (d < bd) { bd = d; best = s; } }
-  }
-  return best ? { s: best, d: bd } : null;
-}
-function freeSpot(x, z) {
-  for (let r = 0; r <= 90; r += 3) for (let a = 0; a < 16; a++) {
-    const px = x + Math.cos(a / 16 * Math.PI * 2) * r, pz = z + Math.sin(a / 16 * Math.PI * 2) * r;
-    if (blocked(px, pz)) continue;
-    const n = nearestRoad(px, pz, false); if (n && n.d < n.s[4] + 1.5 && n.s[6] <= 4) return [px, pz];
-  }
-  for (let r = 0; r <= 90; r += 2) for (let a = 0; a < 16; a++) { const px = x + Math.cos(a / 16 * Math.PI * 2) * r, pz = z + Math.sin(a / 16 * Math.PI * 2) * r; if (!blocked(px, pz)) return [px, pz]; }
-  return [x, z];
-}
-
-/* ---------------- build the town ---------------- */
-let NAMES = [];
-function windowTexture() {
-  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
-  g.fillStyle = "#fff"; g.fillRect(0, 0, 128, 128);
-  g.fillStyle = "#E8E2D6"; g.fillRect(36, 26, 56, 78);          // trim
-  g.fillStyle = "#3A4656"; g.fillRect(42, 32, 44, 66);          // glass
-  g.fillStyle = "#5B6B7E"; g.fillRect(42, 32, 44, 22);          // sky reflection
-  g.fillStyle = "#E8E2D6"; g.fillRect(62, 32, 4, 66); g.fillRect(42, 62, 44, 3);
-  g.fillStyle = "#D9D2C4"; g.fillRect(0, 120, 128, 8);          // floor line
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-const SIDING = ["#F1EBDD", "#E9DFC6", "#F4F1EA", "#D9CDB3", "#C9D2C8", "#B8C4CC", "#E7D7B0", "#CFC3B0", "#A8B5A2", "#9E4A37", "#B5654A", "#8C5A44"].map(C);
-const ROOFS = ["#3B3A3E", "#4A3F3A", "#5A4A42", "#2F3A40", "#55524F", "#6B4E3D", "#3E4A3D"].map(C);
-const BRICK = ["#9E4A37", "#A8573F", "#B88A64", "#C9B08A", "#8F4535", "#D6C6A6", "#7E4B3C"].map(C);
-
-async function buildTown(W) {
-  NAMES = W.names || [];
-  const wall = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTexture() });
-  const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const BM = new Mesher(), RM = new Mesher();
-  BLD = W.b;
-  for (let i = 0; i < W.b.length; i++) {
-    const [k, h, roof, p0] = W.b[i];
-    let p = p0; if (signedArea(p) > 0) { p = []; for (let j = p0.length - 2; j >= 0; j -= 2) p.push(p0[j], p0[j + 1]); W.b[i][3] = p; }
-    gridAdd(BG, p, i);
-    let cx = 0, cz = 0; for (let j = 0; j < p.length; j += 2) { cx += p[j]; cz += p[j + 1]; } cx /= p.length / 2; cz /= p.length / 2;
-    const rnd = hash(cx, cz);
-    const ob = roof && p.length <= 40 ? obb(p) : null;
-    const pitched = !!ob && (ob.a1 - ob.a0) < 40 && (ob.b1 - ob.b0) < 30;
-    const span = pitched ? Math.min(ob.a1 - ob.a0, ob.b1 - ob.b0) : 0;
-    const roofH = pitched ? Math.min(span * 0.42, 4.6) : 0;
-    const wallH = pitched ? Math.max(2.6, h - roofH) : h;
-    const wc = k === 0 ? SIDING[Math.floor(rnd * SIDING.length)] : k === 1 ? SIDING[Math.floor(rnd * 9)].clone().multiplyScalar(0.92) : BRICK[Math.floor(rnd * BRICK.length)];
-    const rc = ROOFS[Math.floor(hash(cz, cx) * ROOFS.length)];
-    const win = k !== 1;
-    // walls
-    for (let j = 0; j < p.length; j += 2) {
-      const n = (j + 2) % p.length, ax = p[j], az = p[j + 1], bx = p[n], bz = p[n + 1], L = Math.hypot(bx - ax, bz - az);
-      const nw = win ? Math.round(L / 3.2) : 0, nf = Math.max(1, Math.round(wallH / 3.3)); // whole windows per wall
-      const u0 = nw ? 0 : 0.05, u1 = nw ? nw : 0.05, v0 = nw ? 0 : 0.05, v1 = nw ? nf : 0.05;
-      BM.tri([ax, 0, az], [bx, 0, bz], [bx, wallH, bz], wc, [u0, v0], [u1, v0], [u1, v1]);
-      BM.tri([ax, 0, az], [bx, wallH, bz], [ax, wallH, az], wc, [u0, v0], [u1, v1], [u0, v1]);
-    }
-    flatPoly(BM, p, wallH, pitched ? wc : rc.clone().lerp(C("#7A7670"), 0.5));
-    if (pitched) {
-      const { ux, uz } = ob; let { a0, a1, b0, b1 } = ob; const o = 0.45; a0 -= o; a1 += o; b0 -= o; b1 += o;
-      // ridge runs along the longer side
-      const alongA = (a1 - a0) >= (b1 - b0);
-      const P = (a, b, y) => [a * ux - b * uz, y, a * uz + b * ux];
-      const am = (a0 + a1) / 2, bm = (b0 + b1) / 2, top = wallH + roofH, ctr = P(am, bm, wallH + roofH * 0.3);
-      const hip = roof === 2 || (roof === 1 && rnd > 0.62 && k === 0);
-      const y = wallH - 0.15;
-      if (alongA) {
-        const ins = hip ? Math.min((b1 - b0) / 2, (a1 - a0) / 2 - 0.3) : 0;
-        const r1 = P(a0 + ins, bm, top), r2 = P(a1 - ins, bm, top);
-        BM.quadOut(P(a0, b0, y), P(a1, b0, y), r2, r1, rc, ctr); BM.quadOut(P(a1, b1, y), P(a0, b1, y), r1, r2, rc, ctr);
-        BM.triOut(P(a0, b1, y), P(a0, b0, y), r1, hip ? rc : wc, ctr); BM.triOut(P(a1, b0, y), P(a1, b1, y), r2, hip ? rc : wc, ctr);
-      } else {
-        const ins = hip ? Math.min((a1 - a0) / 2, (b1 - b0) / 2 - 0.3) : 0;
-        const r1 = P(am, b0 + ins, top), r2 = P(am, b1 - ins, top);
-        BM.quadOut(P(a0, b0, y), P(a0, b1, y), r2, r1, rc, ctr); BM.quadOut(P(a1, b1, y), P(a1, b0, y), r1, r2, rc, ctr);
-        BM.triOut(P(a1, b0, y), P(a0, b0, y), r1, hip ? rc : wc, ctr); BM.triOut(P(a0, b1, y), P(a1, b1, y), r2, hip ? rc : wc, ctr);
-      }
-      // chimney on some houses
-      if (k === 0 && rnd < 0.45 && span > 6) {
-        const ca = a0 + (a1 - a0) * (alongA ? 0.22 : 0.5), cb = b0 + (b1 - b0) * (alongA ? 0.5 : 0.22), s = 0.55, ch = C("#8A4A3A");
-        const q = [P(ca - s, cb - s, 0), P(ca + s, cb - s, 0), P(ca + s, cb + s, 0), P(ca - s, cb + s, 0)], cc = P(ca, cb, top);
-        for (let e = 0; e < 4; e++) { const A = q[e], B = q[(e + 1) % 4]; BM.quadOut([A[0], wallH, A[2]], [B[0], wallH, B[2]], [B[0], top + 1.1, B[2]], [A[0], top + 1.1, A[2]], ch, cc); }
-      }
-    }
-    if (i % 1500 === 0) { progress(30 + 35 * i / W.b.length, "Raising " + W.b.length.toLocaleString() + " buildings"); await wait(); }
-  }
-  scene.add(BM.build(wall, true));
-  progress(66, "Paving the streets", W.b.length.toLocaleString() + " buildings raised");
-  await wait();
-
-  // ground: lawns everywhere, then parks, parking, water, roads on top
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshLambertMaterial({ color: "#6E8C4E" }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const GREEN = [C("#6FA455"), C("#4E7A3B"), C("#6A8E58"), C("#5DAA57")];
-  for (const [gk, p] of W.g) flatPoly(RM, p, 0.04, GREEN[gk] || GREEN[0]);
-  for (const p of W.pk) flatPoly(RM, p, 0.07, C("#5E6064"));
-  const WATER = C("#4C7C8F");
-  for (const p of W.w) flatPoly(RM, p, 0.1, WATER);
-  const WIDTH = [13, 10, 7.2, 4.2, 1.8], ROADC = [C("#47484C"), C("#4B4C50"), C("#515256"), C("#5A5B5E"), C("#C9C0AE")], WALK = C("#BDB6A6"), DASH = C("#F2C14E");
-  const ribbon = (pts, w, y, col, M = RM) => {
-    for (let i = 0; i + 3 < pts.length; i += 2) {
-      const ax = pts[i], az = pts[i + 1], bx = pts[i + 2], bz = pts[i + 3], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue;
-      const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2;
-      M.triUp([ax + nx, y, az + nz], [bx + nx, y, bz + nz], [bx - nx, y, bz - nz], col); M.triUp([ax + nx, y, az + nz], [bx - nx, y, bz - nz], [ax - nx, y, az - nz], col);
-    }
-  };
-  const disc = (x, z, r, y, col, n = 8) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; RM.triUp([x, y, z], [x + Math.cos(a) * r, y, z + Math.sin(a) * r], [x + Math.cos(b) * r, y, z + Math.sin(b) * r], col); } };
-  const offsetLine = (pts, d) => { // parallel line d meters to the left
-    const out = [];
-    for (let i = 0; i < pts.length; i += 2) {
-      const pi = Math.max(0, i - 2), ni = Math.min(pts.length - 2, i + 2), dx = pts[ni] - pts[pi], dz = pts[ni + 1] - pts[pi + 1], L = Math.hypot(dx, dz) || 1;
-      out.push(pts[i] - dz / L * d, pts[i + 1] + dx / L * d);
-    }
-    return out;
-  };
-  for (const pl of W.wl) ribbon(pl[1], pl[0], 0.1, WATER);
-  for (const pl of W.rl) { ribbon(pl, 3.4, 0.09, C("#6B5E55")); ribbon(offsetLine(pl, 0.75), 0.18, 0.12, C("#9A9AA0")); ribbon(offsetLine(pl, -0.75), 0.18, 0.12, C("#9A9AA0")); }
-  // sidewalks first (under roads)
-  for (const [c, , pts] of W.r) if (c === 1 || c === 2) { const off = WIDTH[c] / 2 + 2.2; ribbon(offsetLine(pts, off), 1.6, 0.12, WALK); ribbon(offsetLine(pts, -off), 1.6, 0.12, WALK); }
-  for (const [c, ni, pts] of W.r) {
-    const w = WIDTH[c], y = c === 4 ? 0.13 : 0.15 + (4 - c) * 0.012;
-    ribbon(pts, w, y, ROADC[c]);
-    if (c <= 2) for (let i = 0; i < pts.length; i += 2) disc(pts[i], pts[i + 1], w / 2, y, ROADC[c], 6);
-    if (c <= 1) { // dashed center line
-      let acc = 0;
-      for (let i = 0; i + 3 < pts.length; i += 2) {
-        const ax = pts[i], az = pts[i + 1], bx = pts[i + 2], bz = pts[i + 3], L = Math.hypot(bx - ax, bz - az);
-        for (let s = (9 - acc % 9) % 9; s + 3 <= L; s += 9) { const t0 = s / L, t1 = (s + 3) / L; ribbon([ax + (bx - ax) * t0, az + (bz - az) * t0, ax + (bx - ax) * t1, az + (bz - az) * t1], 0.22, y + 0.03, DASH); }
-        acc += L;
-      }
-    }
-    for (let i = 0; i + 3 < pts.length; i += 2) { const s = [pts[i], pts[i + 1], pts[i + 2], pts[i + 3], w / 2, ni, c]; SEG.push(s); gridAdd(RG, s.slice(0, 4), SEG.length - 1, w); }
-  }
-  const flatMesh = RM.build(plain, false); flatMesh.receiveShadow = true;
-  flatMesh.material.polygonOffset = true; flatMesh.material.polygonOffsetFactor = -1; flatMesh.material.polygonOffsetUnits = -2;
-  scene.add(flatMesh);
-  progress(78, "Planting the trees", W.r.length.toLocaleString() + " streets paved");
-  await wait();
-  plantTrees(W);
-}
-
-function plantTrees(W) {
-  const pts = W.t.slice();
-  const nearRoad = (x, z, pad) => { const n = nearestRoad(x, z, false); return n && n.d < n.s[4] + pad; };
-  // street trees along residential and collector streets
-  for (const [c, , p] of W.r) {
-    if (c < 1 || c > 2) continue;
-    const off = (c === 1 ? 5 : 3.6) + 4.2;
-    for (let i = 0; i + 3 < p.length; i += 2) {
-      const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], L = Math.hypot(bx - ax, bz - az); if (L < 1) continue;
-      const nx = -(bz - az) / L, nz = (bx - ax) / L;
-      for (let s = 6; s < L - 4; s += 12) for (const side of [1, -1]) {
-        const j = hash(ax + s, az - s * side);
-        if (j < 0.22) continue;
-        const x = ax + (bx - ax) * s / L + nx * side * (off + j * 2), z = az + (bz - az) * s / L + nz * side * (off + j * 2);
-        if (!blocked(x, z) && !blocked(x + 2.5, z) && !blocked(x - 2.5, z) && !nearRoad(x, z, 1.5)) pts.push(x, z);
-      }
-    }
-  }
-  // woods and parks
-  for (const [gk, p] of W.g) {
-    if (gk === 3) continue;
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
-    const step = gk === 1 ? 9 : 22;
-    for (let x = x0; x < x1; x += step) for (let z = z0; z < z1; z += step) {
-      const jx = x + (hash(x, z) - 0.5) * step, jz = z + (hash(z, x) - 0.5) * step;
-      if (hash(jx, jz) < (gk === 1 ? 0.15 : 0.55)) continue;
-      if (pip(jx, jz, p) && !blocked(jx, jz) && !nearRoad(jx, jz, 2)) pts.push(jx, jz);
-    }
-  }
-  // backyard trees: a light scatter between houses
-  for (let x = -1800; x < 1800; x += 26) for (let z = -1800; z < 1800; z += 26) {
-    const jx = x + hash(x, z) * 20, jz = z + hash(z, x) * 20;
-    if (hash(jx * 3, jz) < 0.45) continue;
-    const L = BG.get(key(jx, jz)); if (!L || L.length < 1) continue;      // only in built-up blocks
-    if (L.some(i => BLD[i][0] === 2 && BLD[i][1] > 9)) continue;          // not downtown
-    if (!blocked(jx, jz) && !blocked(jx + 3, jz) && !blocked(jx, jz + 3) && !blocked(jx - 3, jz) && !blocked(jx, jz - 3) && !nearRoad(jx, jz, 3)) pts.push(jx, jz);
-  }
-  const max = LOWPOWER ? 9000 : 22000, n = Math.min(pts.length / 2, max), every = (pts.length / 2) / n;
-  const crownG = new THREE.IcosahedronGeometry(1, 1), trunkG = new THREE.CylinderGeometry(0.18, 0.28, 1, 5);
-  trunkG.translate(0, 0.5, 0);
-  const crown = new THREE.InstancedMesh(crownG, new THREE.MeshLambertMaterial({ flatShading: true }), n);
-  const trunk = new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: "#5A4334" }), n);
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
-  const LEAF = ["#4F7A36", "#5C8A3C", "#3F6B32", "#6A9645", "#567F3A", "#4A7340", "#C9772F", "#B5532E", "#D9A23A"].map(C);
-  for (let i = 0; i < n; i++) {
-    const k = Math.floor(i * every) * 2, x = pts[k], z = pts[k + 1], r = hash(x, z), big = 2.6 + r * 3.2, th = 2.2 + r * 2.6;
-    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r * 6.28);
-    M.compose(P.set(x, th + big * 0.75, z), q, S.set(big, big * (0.95 + hash(z, x) * 0.4), big)); crown.setMatrixAt(i, M);
-    M.compose(P.set(x, 0, z), q, S.set(1, th + big * 0.3, 1)); trunk.setMatrixAt(i, M);
-    const leaf = LEAF[r < 0.9 ? Math.floor(hash(x * 2, z) * 6) : 6 + Math.floor(hash(z, x * 2) * 3)].clone();
-    leaf.offsetHSL(0, 0, (hash(x, z * 3) - 0.5) * 0.08); crown.setColorAt(i, leaf);
-  }
-  crown.castShadow = trunk.castShadow = true; crown.receiveShadow = true;
-  scene.add(crown, trunk);
-}
-
-/* ---------------- sites: glowing house silhouettes ---------------- */
-let SITES = [], MARK = [];
-const houseShape = new THREE.Shape([[-3, 0], [3, 0], [3, 4.2], [0, 7.4], [-3, 4.2]].map(([x, y]) => new THREE.Vector2(x, y)));
-const doorHole = new THREE.Path([[-0.9, 0], [0.9, 0], [0.9, 2.6], [-0.9, 2.6]].map(([x, y]) => new THREE.Vector2(x, y))); houseShape.holes.push(doorHole);
-const markG = new THREE.ExtrudeGeometry(houseShape, { depth: 0.9, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 2 }); markG.translate(0, 0, -0.45);
-const beamG = new THREE.CylinderGeometry(0.9, 0.9, 120, 10, 1, true); beamG.translate(0, 60, 0);
-function glowTex() { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,220,150,1)"); r.addColorStop(0.35, "rgba(255,150,60,.45)"); r.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
-const GLOW = glowTex();
-function buildSites(list) {
-  SITES = list.map(s => { const [x, z] = toXZ(s.lat, s.lon); return { ...s, x, z }; });
-  for (const s of SITES) {
-    const f = isFound(s.id), col = s.lost ? "#E0592E" : f ? "#F0A73A" : "#BFD3E6";
-    const g = new THREE.Group(); g.position.set(s.x, 0, s.z);
-    const house = new THREE.Mesh(markG, new THREE.MeshBasicMaterial({ color: col, fog: false, transparent: !f, opacity: f ? 1 : 0.8 }));
-    const lift = new THREE.Group(); lift.add(house); g.add(lift);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: f ? 0xffffff : 0x9fc4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: f ? 0.9 : 0.55 }));
-    glow.scale.set(22, 22, 1); glow.position.y = 3.7; lift.add(glow);
-    const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: f ? 0.2 : 0.13, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    g.add(beam);
-    const hit = new THREE.Mesh(new THREE.SphereGeometry(9, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 3.7; lift.add(hit); hit.userData.site = s;
-    scene.add(g); MARK.push({ s, g, lift, house, hit, glow });
-    const tg = document.createElement("div"); tg.className = "tag " + (f ? "f" : "u"); tg.textContent = f ? s.name : "Unknown site"; tg.hidden = true; $("#labels").append(tg); s.tag = tg;
-  }
-  $("#nfound").textContent = SITES.filter(s => isFound(s.id)).length;
-}
-
-/* ---------------- explorer: fedora, bike, balloon ---------------- */
-const me = new THREE.Group(); scene.add(me);
-const lam = c => new THREE.MeshLambertMaterial({ color: c });
-const body = new THREE.Group(); me.add(body);
-{
-  const add = (g, m, x, y, z, p = body) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.16, 0.14, 0.85, 6), lam("#4A3B2E"), -0.15, 0.43, 0);   // legs
-  add(new THREE.CylinderGeometry(0.16, 0.14, 0.85, 6), lam("#4A3B2E"), 0.15, 0.43, 0);
-  add(new THREE.CylinderGeometry(0.34, 0.3, 0.75, 8), lam("#C9772F"), 0, 1.22, 0);         // jacket
-  add(new THREE.SphereGeometry(0.22, 10, 8), lam("#E2B48F"), 0, 1.78, 0);                  // head
-  add(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 14), lam("#6B4A2E"), 0, 1.93, 0);       // fedora brim
-  add(new THREE.CylinderGeometry(0.2, 0.25, 0.2, 10), lam("#6B4A2E"), 0, 2.04, 0);
-  add(new THREE.CylinderGeometry(0.255, 0.255, 0.05, 10), lam("#2A1A10"), 0, 1.97, 0);    // hat band
-  add(new THREE.BoxGeometry(0.3, 0.36, 0.16), lam("#7A5A3A"), 0, 1.25, -0.3);              // satchel
-}
-const bike = new THREE.Group(); me.add(bike); bike.visible = false;
-{
-  const m = lam("#E0592E"), t = lam("#1d1d22");
-  for (const z of [-0.55, 0.55]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 6, 16), t); w.rotation.y = Math.PI / 2; w.position.set(0, 0.36, z); bike.add(w); }
-  const bar = (x1, y1, z1, x2, y2, z2) => { const a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2), L = a.distanceTo(b); const o = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, L, 5), m); o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); bike.add(o); };
-  bar(0, 0.36, -0.55, 0, 0.8, -0.05); bar(0, 0.8, -0.05, 0, 0.36, 0.55); bar(0, 0.36, 0.55, 0, 0.95, 0.42); bar(0, 0.8, -0.05, 0, 0.92, 0.38); bar(-0.25, 1.0, 0.45, 0.25, 1.0, 0.45);
-}
-const balloon = new THREE.Group(); me.add(balloon); balloon.visible = false;
-{
-  const env = new THREE.SphereGeometry(4.2, 16, 14); env.scale(1, 1.18, 1);
-  const cols = []; const pos = env.attributes.position; const a = new THREE.Color("#FF7A3D"), b = new THREE.Color("#FFE3A6"), d = new THREE.Color("#7A3B6E");
-  for (let i = 0; i < pos.count; i++) { const ang = Math.atan2(pos.getZ(i), pos.getX(i)); const band = Math.floor((ang + Math.PI) / (Math.PI / 6)); const c = pos.getY(i) < -2.5 ? d : band % 2 ? a : b; cols.push(c.r, c.g, c.b); }
-  env.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-  const e = new THREE.Mesh(env, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })); e.position.y = 8.2; e.castShadow = true; balloon.add(e);
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 1.4), lam("#8A6038")); basket.position.y = 0.45; basket.castShadow = true; balloon.add(basket);
-  for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.6, 3), lam("#3a2a1a")); r.position.set(x * 1.6, 2.6, z * 1.6); r.rotation.set(z * 0.25, 0, -x * 0.25); balloon.add(r); }
-  const flame = new THREE.PointLight(0xffaa55, 6, 14); flame.position.y = 3; balloon.add(flame);
-}
-
-/* ---------------- movement & camera ---------------- */
-const MODES = { walk: { speed: 4.6, fast: 9, dist: 7, h: 2.2 }, bike: { speed: 11, fast: 18, dist: 9.5, h: 3.2 }, balloon: { speed: 24, fast: 55, dist: 30, h: 8 } };
-let mode = "walk", px = 0, pz = 0, py = 0, alt = 70, heading = 0, yaw = Math.PI, pitch = 0.2, mapView = false, vel = 0, t0 = performance.now(), bob = 0;
-const keys = new Set(), joy = { x: 0, y: 0 }; let rise = 0;
-function setMode(m) {
-  mode = m; document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
-  body.visible = m !== "balloon"; bike.visible = m === "bike"; balloon.visible = m === "balloon";
-  body.position.set(0, m === "bike" ? 0.5 : 0, m === "bike" ? 0.08 : 0); body.rotation.x = m === "bike" ? 0.25 : 0;
-  if (m === "balloon") { body.visible = true; body.position.set(0, 0.35, 0); body.scale.setScalar(0.8); } else body.scale.setScalar(1);
-  if (m !== "balloon" && blocked(px, pz)) [px, pz] = freeSpot(px, pz);
-  $("#updown").hidden = !(TOUCH && m === "balloon");
-  if (mapView) toggleMap(false);
-}
-document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
-addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeCard(); return; }
-  if (e.target.closest && e.target.closest(".sheet")) return;
-  const k = e.key.toLowerCase(); keys.add(k);
-  if (k === "1") setMode("walk"); else if (k === "2") setMode("bike"); else if (k === "3") setMode("balloon"); else if (k === "m") toggleMap(); else if (k === "escape") closeCard();
-  if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
-});
-addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
-addEventListener("blur", () => keys.clear());
-
-// look by dragging (mouse anywhere, touch anywhere outside the stick); tap to pick a site
-let drag = null;
-canvas.addEventListener("pointerdown", e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener("pointermove", e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-  if (mapView) { const s = mapH / 650, c = Math.cos(yaw), n = Math.sin(yaw); mapC.x -= s * (dx * c + dy * n); mapC.z += s * (dx * n - dy * c); return; }
-  yaw -= dx * 0.006; pitch = Math.max(-0.15, Math.min(1.25, pitch + dy * 0.004));
-});
-canvas.addEventListener("pointerup", e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8 && performance.now() - drag.t < 500) pick(e.clientX, e.clientY);
-  drag = null;
-});
-canvas.addEventListener("wheel", e => { if (mapView) { mapH = Math.max(250, Math.min(2600, mapH * (1 + e.deltaY * 0.001))); e.preventDefault(); } else { zoom = Math.max(0.5, Math.min(2.5, zoom * (1 + e.deltaY * 0.001))); } }, { passive: false });
-let zoom = 1, mapH = 1100; const mapC = { x: 0, z: 0 };
-const ray = new THREE.Raycaster();
-function pick(cx, cy) {
-  ray.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), camera);
-  const hits = ray.intersectObjects(MARK.map(m => m.hit), false);
-  if (hits.length) openCard(hits[0].object.userData.site);
-}
-// joystick
-if (TOUCH) {
-  const st = $("#stick"), knob = st.firstElementChild; st.hidden = false; let sid = null;
-  const set = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const L = Math.hypot(x, y); if (L > 1) { x /= L; y /= L; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
-  st.addEventListener("pointerdown", e => { sid = e.pointerId; st.setPointerCapture(sid); set(e); });
-  st.addEventListener("pointermove", e => { if (e.pointerId === sid) set(e); });
-  const end = e => { if (e.pointerId !== sid) return; sid = null; joy.x = joy.y = 0; knob.style.transform = ""; }; st.addEventListener("pointerup", end); st.addEventListener("pointercancel", end);
-  for (const [id, v] of [["#up", 1], ["#dn", -1]]) { const b = $(id); b.addEventListener("pointerdown", e => { rise = v; b.setPointerCapture(e.pointerId); }); b.addEventListener("pointerup", () => rise = 0); b.addEventListener("pointercancel", () => rise = 0); }
-} else $("#keys").hidden = false;
-
-function toggleMap(on = !mapView) { mapView = on; if (on) { mapC.x = px; mapC.z = pz; } $("#mapbtn").setAttribute("aria-pressed", on); $("#stick").hidden = !TOUCH || on; MARK.forEach(m => m.lift.scale.setScalar(on ? 5 : 1)); if (!on) { [px, pz] = mode === "balloon" ? [px, pz] : blocked(px, pz) ? freeSpot(px, pz) : [px, pz]; } }
-$("#mapbtn").onclick = () => toggleMap();
-
-function step(dt) {
-  const M = MODES[mode];
-  let fx = 0, fz = 0;
-  if (keys.has("w") || keys.has("arrowup")) fz += 1; if (keys.has("s") || keys.has("arrowdown")) fz -= 1;
-  if (keys.has("a")) fx -= 1; if (keys.has("d")) fx += 1;
-  if (keys.has("arrowleft")) yaw += dt * 1.8; if (keys.has("arrowright")) yaw -= dt * 1.8;
-  fx += joy.x; fz -= joy.y;
-  const L = Math.hypot(fx, fz); if (L > 1) { fx /= L; fz /= L; }
-  const fast = keys.has("shift") || Math.hypot(joy.x, joy.y) > 0.92;
-  const target = Math.min(1, L) * (fast ? M.fast : M.speed);
-  vel += (target - vel) * Math.min(1, dt * (mode === "balloon" ? 1.5 : 6));
-  if (L > 0.05 && !mapView) {
-    const sx = Math.sin(yaw), cz = Math.cos(yaw);         // camera forward is (-sin yaw, -cos yaw)
-    const dx = (-sx * fz + cz * fx) / Math.max(L, 1e-6), dz = (-cz * fz - sx * fx) / Math.max(L, 1e-6);
-    const want = Math.atan2(dx, dz); let d = want - heading; d = Math.atan2(Math.sin(d), Math.cos(d)); heading += d * Math.min(1, dt * (mode === "bike" ? 5 : 10));
-    const mvx = (mode === "walk" ? dx : Math.sin(heading)) * vel * dt, mvz = (mode === "walk" ? dz : Math.cos(heading)) * vel * dt;
-    if (mode === "balloon") { px += mvx; pz += mvz; }
-    else {
-      if (!blocked(px + mvx, pz + mvz)) { px += mvx; pz += mvz; }
-      else if (!blocked(px + mvx, pz)) px += mvx; else if (!blocked(px, pz + mvz)) pz += mvz; else vel *= 0.3;
-    }
-    bob += vel * dt;
-  } else if (L <= 0.05) vel *= 0.9;
-  const lim = 2300; px = Math.max(-lim, Math.min(lim, px)); pz = Math.max(-lim, Math.min(lim, pz));
-  if (mode === "balloon") { const up = (keys.has(" ") || keys.has("e") ? 1 : 0) - (keys.has("c") || keys.has("q") ? 1 : 0) + rise; alt = Math.max(25, Math.min(420, alt + up * 22 * dt)); }
-  const gy = mode === "balloon" ? alt + Math.sin(performance.now() / 900) * 0.6 : 0;
-  py += (gy - py) * Math.min(1, dt * (mode === "balloon" ? 1.2 : 20));
-  me.position.set(px, py, pz); me.rotation.y = heading;
-  if (mode === "walk") { const s = Math.sin(bob * 2.4) * Math.min(1, vel / 4); body.children[0].rotation.x = s * 0.6; body.children[1].rotation.x = -s * 0.6; body.position.y = Math.abs(s) * 0.05; }
-  if (mode === "bike") bike.rotation.z = Math.max(-0.25, Math.min(0.25, -(joy.x + (keys.has("a") ? -1 : 0) + (keys.has("d") ? 1 : 0)) * 0.15 * Math.min(1, vel / 8)));
-}
-const camPos = new THREE.Vector3(), look = new THREE.Vector3();
-function placeCamera(dt) {
-  const M = MODES[mode];
-  if (mapView) {
-    camPos.set(mapC.x + Math.sin(yaw) * mapH * 0.35, mapH, mapC.z + Math.cos(yaw) * mapH * 0.35); look.set(mapC.x, 0, mapC.z);
-    camera.position.lerp(camPos, Math.min(1, dt * 4)); camera.lookAt(look); return;
-  }
-  const d = M.dist * zoom;
-  camPos.set(px + Math.sin(yaw) * Math.cos(pitch) * d, py + M.h + Math.sin(pitch) * d, pz + Math.cos(yaw) * Math.cos(pitch) * d);
-  camPos.y = Math.max(camPos.y, 1.2);
-  // pull the camera in if a building sits between it and the explorer
-  if (mode !== "balloon") for (let t = 0.35; t <= 1.001; t += 0.13) { const x = px + (camPos.x - px) * t, z = pz + (camPos.z - pz) * t; if (blocked(x, z)) { camPos.x = px + (camPos.x - px) * (t - 0.13); camPos.z = pz + (camPos.z - pz) * (t - 0.13); camPos.y = Math.max(camPos.y, py + M.h + 1.5); break; } }
-  camera.position.lerp(camPos, Math.min(1, dt * 8)); look.set(px - Math.sin(yaw) * (mode === "balloon" ? 0 : 6), py + (mode === "balloon" ? 4 : 2.4), pz - Math.cos(yaw) * (mode === "balloon" ? 0 : 6)); camera.lookAt(look);
-}
-
-/* ---------------- HUD ---------------- */
-let hudT = 0, nearShown = null;
-const v3 = new THREE.Vector3();
-function hud(dt) {
-  // labels on nearby markers (all of them on the town map)
-  const lim = mapView ? 1e9 : mode === "balloon" ? 900 : 260;
-  let shown = 0;
-  for (const m of MARK) {
-    const s = m.s, d = mapView ? 0 : Math.hypot(s.x - px, s.z - pz), tg = s.tag;
-    if (d > lim || shown > (mapView ? 80 : 10) || (mapView && !isFound(s.id) && mapH > 500)) { tg.hidden = true; continue; }
-    v3.set(s.x, (mapView ? 40 : 14) + 9 * m.lift.scale.y, s.z).project(camera);
-    if (v3.z > 1 || Math.abs(v3.x) > 1.1 || Math.abs(v3.y) > 1.1) { tg.hidden = true; continue; }
-    tg.hidden = false; shown++;
-    tg.style.left = (v3.x + 1) / 2 * innerWidth + "px"; tg.style.top = (1 - v3.y) / 2 * innerHeight + "px";
-    tg.style.opacity = mapView ? 0.95 : Math.max(0.35, 1 - d / lim);
-  }
-  hudT += dt; if (hudT < 0.25) return; hudT = 0;
-  const r = nearestRoad(px, pz, true);
-  if (mode === "balloon") { $("#wherek").textContent = Math.round(alt * 3.28) + " ft over"; $("#where").textContent = r && r.d < 60 ? NAMES[r.s[5]] : "Birmingham"; }
-  else { $("#wherek").textContent = r && r.d < 14 ? "On" : "Near"; $("#where").textContent = r && r.d < 90 ? NAMES[r.s[5]] : "Birmingham"; }
-  // compass to the nearest site you haven't found
-  let best = null, bd = 1e9; for (const s of SITES) { if (isFound(s.id)) continue; const d = Math.hypot(s.x - px, s.z - pz); if (d < bd) { bd = d; best = s; } }
-  if (!best) { best = SITES[0]; bd = Math.hypot(best.x - px, best.z - pz); $("#seekt").textContent = "All 78 found!"; }
-  $("#seek").dataset.id = best.id;
-  $("#seekn").textContent = (isFound(best.id) ? best.name : "Unknown site") + " · " + (bd < 160 ? Math.round(bd * 3.28) + " ft" : (bd / 1609).toFixed(2) + " mi");
-  const ang = Math.atan2(best.x - px, best.z - pz) - yaw + Math.PI;
-  $("#arrow").style.transform = `rotate(${-ang}rad)`;
-  // arrived?
-  let at = null; for (const s of SITES) if (Math.hypot(s.x - px, s.z - pz) < 28) { at = s; break; }
-  if (mode === "balloon") at = null;
-  if (at !== nearShown) {
-    nearShown = at; const n = $("#near"); n.hidden = !at;
-    if (at) { n.innerHTML = `<span>📍</span><span>${isFound(at.id) ? esc(at.name) : "You’re at an unknown site"}<small>${isFound(at.id) ? "Tap to see it" : "Tap for the lead. Find it for real in bVille."}</small></span>`; n.onclick = () => openCard(at); }
-  }
-}
-$("#seek").onclick = () => { const s = SITES.find(x => x.id === $("#seek").dataset.id); if (s) openCard(s); };
-
-function openCard(s) {
-  const f = isFound(s.id);
-  $("#card").innerHTML = `
-    <div class="k lbl">${s.lost ? "Lost site" : f ? "Found · " + esc(s.tour === "downtown" ? "Downtown" : s.tour === "ride" ? "Bike route" : "Walking tour") : "Not yet found"}</div>
-    <h2 class="${f ? "" : "u"}">${f ? esc(s.name) : "Unknown site"}</h2>
-    ${f ? `<p class="a">${esc(s.addr)}${s.year ? " · " + esc(s.year) : ""}</p>` : ""}
-    ${f && s.photo ? `<div class="ph"><img src="img/${esc(s.photo)}.jpg" alt="${esc(s.name)}" loading="lazy"></div>` : `<div class="ph q">?</div>`}
-    ${s.clue ? `<p class="lead"><span class="lbl">The lead</span>${esc(s.clue)}</p>` : ""}
-    <div class="row">
-      <button class="btn" type="button" id="goto">Take me there</button>
-      <a class="btn go" href="/#site=${encodeURIComponent(s.id)}">${f ? "Open in bVille" : "Crack it in bVille"} →</a>
-    </div>
-    <button class="btn" type="button" id="cx" style="width:100%;margin-top:8px">Close</button>
-    ${f ? "" : `<p class="note">Sites count as found when you crack the lead and snap the real building in bVille.</p>`}`;
-  $("#sheet").hidden = false;
-  $("#goto").onclick = () => { closeCard(); if (mapView) toggleMap(false); if (mode === "balloon") { px = s.x; pz = s.z + 60; alt = 80; } else { [px, pz] = freeSpot(s.x, s.z + 4); } const a = Math.atan2(s.x - px, s.z - pz); heading = a; yaw = a + Math.PI; };
-  $("#cx").onclick = closeCard; $("#cx").focus();
-}
-function closeCard() { $("#sheet").hidden = true; canvas.focus(); }
-$("#sheet").addEventListener("pointerdown", e => { if (e.target === $("#sheet")) closeCard(); });
-
-/* ---------------- main ---------------- */
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-addEventListener("resize", resize); resize();
-function frame(now) {
-  const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-  step(dt); placeCamera(dt); hud(dt);
-  const tt = now / 1000;
-  for (const m of MARK) { m.lift.position.y = (mapView ? 40 : 14) + Math.sin(tt * 1.4 + m.s.x) * 0.7; m.house.rotation.y = tt * 0.6 + m.s.z; }
-  scene.userData.sky.position.copy(camera.position);
-  const fh = mapView ? 1e5 : 260 + camera.position.y * 3.5; scene.fog.near += (fh - scene.fog.near) * 0.08; scene.fog.far += (fh * 5.8 - scene.fog.far) * 0.08;
-  sun.position.copy(me.position).addScaledVector(SUN_DIR, 700); sun.target.position.copy(me.position);
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
-}
-
-(async () => {
-  try {
-    const [W, list] = await Promise.all([loadWorld(), fetch("world-sites.json").then(r => r.json())]);
-    progress(26, "Raising buildings", "Map of Birmingham loaded (OpenStreetMap, " + (W.made || "today") + ")");
-    await wait();
-    await buildTown(W);
-    progress(92, "Lighting 78 historic sites", "Trees planted");
-    buildSites(list);
-    const start = new URLSearchParams(location.search).get("site");
-    const s0 = SITES.find(s => s.id === start);
-    [px, pz] = s0 ? freeSpot(s0.x, s0.z + 4) : freeSpot(0, 6);
-    if (s0) { const a = Math.atan2(s0.x - px, s0.z - pz); heading = a; yaw = a + Math.PI; }
-    else { yaw = Math.PI * 0.1; heading = yaw + Math.PI; }
-    camera.position.set(px + 200, 300, pz + 300);
-    progress(100, "Ready", "78 sites lit");
-    $("#hudtop").hidden = $("#hudbot").hidden = false;
-    requestAnimationFrame(t => { t0 = t; frame(t); });
-    setTimeout(() => $("#load").classList.add("out"), 350);
-    canvas.focus();
-  } catch (e) {
-    console.error(e);
-    fail(e.message === "map" ? "Couldn’t load the map of Birmingham right now. Check your connection and <a href=\"\" style=\"color:#FFE3A6\">try again</a>." : "Something went wrong starting the 3D view (" + esc(e.message) + "). <a href=\"/\" style=\"color:#FFE3A6\">Back to bVille</a>");
-  }
-})();
-</script>
+<script type="module" src="world.js"></script>
 </body>
 </html>
