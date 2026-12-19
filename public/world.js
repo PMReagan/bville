@@ -816,7 +816,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
   step(dt); placeCamera(dt); hud(dt); SND.engine(mode === "gt" && !mapView ? vel : null);
   const tt = now / 1000;
-  for (const m of MARK) { m.lift.position.y = (mapView ? 40 : 14) + Math.sin(tt * 1.4 + m.s.x) * 0.6; m.house.rotation.y = tt * 0.6 + m.s.z; }
+  for (const m of MARK) { m.lift.position.y = (mapView ? 40 : 14) + Math.sin(tt * 1.4 + m.s.x) * 0.6; m.house.rotation.y = tt * 0.6 + m.s.z; const bd = Math.hypot(m.s.x - px, m.s.z - pz); m.beam.material.opacity = 0.04 + 0.30 * Math.min(1, Math.max(0, (bd - 25) / 90)); }
   scene.userData.sky.position.copy(camera.position);
   const fh = mapView ? 1e5 : 300 + camera.position.y * 3.2; scene.fog.near += (fh - scene.fog.near) * 0.08; scene.fog.far += (fh * 5.6 - scene.fog.far) * 0.08;
   sun.position.copy(me.position).addScaledVector(SUN_DIR, 700); sun.target.position.copy(me.position);
