@@ -1,7 +1,7 @@
 [build]
   publish = "public"
   # fetches Birmingham's buildings and streets from OpenStreetMap for the 3D explorer
-  command = "node scripts/fetch-world.mjs"
+  command = "node scripts/fetch-world.mjs && node scripts/maps-key.mjs"
 
 [functions]
   node_bundler = "esbuild"

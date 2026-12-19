@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>bVille Daily · Street View test</title>
+<meta name="description" content="One lead a day. Walk real Birmingham streets in Street View and find the building in six tries.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#0B0B0C;--fg:#F5F5F4;--mute:rgba(245,245,244,.66);--mint:#9EF0B8;--f:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font-family:var(--f)}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+.glass{background:rgba(18,18,20,.62);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.14)}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
+#pano{position:relative;min-height:0}
+#map{height:34vh;min-height:170px;border-top:1px solid rgba(255,255,255,.14);transition:height .25s}
+#app.small #map{height:0;min-height:0;border:0}
+.top{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.top > *{pointer-events:auto}
+.row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-weight:600;font-size:17px;letter-spacing:-.04em;border-radius:999px;padding:7px 14px}
+.tag{font-size:10px;color:var(--mute);border-radius:999px;padding:7px 11px}
+.lead{border-radius:18px;padding:10px 14px}
+.lead .hd{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.lead .hd b{color:#fff;font-weight:500}
+.lead p{margin:6px 0 4px;font-size:15px;line-height:1.35;letter-spacing:-.01em}
+.lead .how{font-size:12px;color:var(--mute)}
+.sq{display:flex;gap:4px;margin-top:6px}
+.sq span{width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.12);font-size:10px;display:grid;place-items:center}
+.bar{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:500;font-size:15px;cursor:pointer;background:#fff;color:#111}
+.btn.g{background:rgba(18,18,20,.62);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.toast{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:76px;padding:10px 16px;border-radius:999px;font-size:14px;max-width:92vw;text-align:center}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.card{width:min(440px,100%);max-height:90vh;overflow:auto;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.sheet{align-items:center}.card{border-radius:26px}}
+.card .ph{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#222}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .k{margin-top:12px;font-size:11px;color:var(--mint)}
+.card .k.u{color:#FFB199}
+.card h2{margin:4px 0 2px;font-weight:500;letter-spacing:-.03em;font-size:24px}
+.card .a{margin:0;color:var(--mute);font-size:13px}
+.card pre{white-space:pre-wrap;font-family:var(--mono);font-size:13px;background:#0B0B0C;border-radius:12px;padding:10px 12px;margin:12px 0}
+.card .r{display:flex;gap:8px;flex-wrap:wrap}
+.card .note{font-size:12px;color:var(--mute)}
+.setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.setup div{max-width:420px}
+.setup h1{font-weight:300;letter-spacing:-.04em;font-size:34px;margin:0 0 8px}
+.setup a{color:var(--mint)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="pano"></div>
+  <div id="map"></div>
+</div>
+<div class="top">
+  <div class="row1"><a class="brand glass" href="/">bVille</a><span class="tag glass mono">STREET VIEW TEST</span></div>
+  <div class="lead glass" id="lead" hidden></div>
+</div>
+<div class="bar" id="bar" hidden>
+  <button class="btn g" type="button" id="mapt" aria-pressed="true">Map</button>
+  <button class="btn" type="button" id="guess">This is it</button>
+</div>
+<div class="toast glass" id="toast" hidden></div>
+<div id="sheet"></div>
+<script src="maps-key.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SCOUTED = store.get("bville3d-scouted", {}) || {};
+const DAY0 = new Date(2026, 11, 19); // same numbering as the 3D Daily
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dailyNo = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return Math.round((d - DAY0) / 864e5) + 1; };
+const LOG = store.get("bville-daily-sv", {}) || {};
+const SQ = { g: "🟩", y: "🟨", o: "🟧", r: "🟥" }, SQC = { g: "#4CC38A", y: "#F2C94C", o: "#F2994A", r: "#EB5757" };
+const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function dist(a, b) { const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng); const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function brg(a, b) { const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat)), x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng)); return (deg(Math.atan2(y, x)) + 360) % 360; }
+function move(p, m, h) { const d = m / R, t = rad(h), la = rad(p.lat), lo = rad(p.lng); const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(t)); const lo2 = lo + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2)); return { lat: deg(la2), lng: deg(lo2) }; }
+const compass = h => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(h / 45) % 8];
+const fmt = m => { const ft = m * 3.28084; return ft < 1000 ? Math.round(ft / 10) * 10 + " ft" : (ft / 5280).toFixed(1) + " mi"; };
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+
+let SITE, START, pano, map, sv, G = { guesses: [], done: false, won: false, ms: 0 }, t0 = 0, circles = [];
+
+function dailySite(list) { // identical to the 3D Daily, so both versions share the same lead each day
+  const pool = list.filter(s => s.clue && !s.lost); let a = 20261219; const rnd2 = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const order = pool.map(s => [rnd2(), s]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  return order[(dailyNo() - 1 + order.length * 100) % order.length];
+}
+
+function paintLead() {
+  const n = G.guesses.length;
+  $("#lead").hidden = false;
+  $("#lead").innerHTML = `<div class="hd mono"><span><b>bVille Daily #${dailyNo()}</b> · ${n}/6</span><span>${G.done ? (G.won ? "Found" : "Out of tries") : ""}</span></div>
+    <p>${esc(SITE.clue)}</p>
+    <div class="how">${G.done ? "Tap the result to share." : n ? "Keep walking. Face the building and tap <b>This is it</b>." : "Walk the street (tap the arrows), face the building, tap <b>This is it</b>. Tap the map to jump."}</div>
+    ${n ? `<div class="sq">${G.guesses.map(g => `<span style="background:${SQC[g.c]}">${g.c === "g" ? "✓" : ""}</span>`).join("")}</div>` : ""}`;
+  if (G.done) $("#lead").onclick = result;
+}
+function save() { G.ms = Math.round(performance.now() - t0); LOG[todayKey()] = { n: dailyNo(), ...G }; store.set("bville-daily-sv", LOG); }
+function pin(g) { circles.push(new google.maps.Circle({ map, center: g.at, radius: 9, strokeColor: "#fff", strokeWeight: 2, fillColor: SQC[g.c], fillOpacity: 1, clickable: false })); }
+
+function guess() {
+  if (G.done) return result();
+  const p = pano.getPosition(); if (!p) return;
+  const here = { lat: p.lat(), lng: p.lng() }, h = pano.getPov().heading, site = { lat: SITE.lat, lng: SITE.lon };
+  const ahead = move(here, 18, h);                     // the building you're facing, about 60 ft ahead
+  const dHere = dist(here, site), dAhead = dist(ahead, site);
+  let off = Math.abs(((brg(here, site) - h) + 540) % 360 - 180);
+  const hit = dAhead < 25 || (dHere < 40 && off < 40);
+  const d = hit ? 0 : dAhead, c = hit ? "g" : d < 150 ? "y" : d < 500 ? "o" : "r";
+  const g = { at: ahead, c, d: Math.round(d), dir: hit ? "" : compass(brg(ahead, site)) };
+  G.guesses.push(g); pin(g);
+  if (hit || G.guesses.length >= 6) { G.done = true; G.won = hit; save(); finish(); }
+  else { save(); paintLead(); toast(`Not this one. ${fmt(d)} away, head ${g.dir}.`); }
+}
+function finish() {
+  if (G.won && !SCOUTED[SITE.id]) { SCOUTED[SITE.id] = Date.now(); store.set("bville3d-scouted", SCOUTED); }
+  circles.push(new google.maps.Circle({ map, center: { lat: SITE.lat, lng: SITE.lon }, radius: 14, strokeColor: "#4CC38A", strokeWeight: 3, fillOpacity: 0, clickable: false }));
+  paintLead(); setTimeout(result, 600);
+}
+function streak() { let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (LOG[k] && LOG[k].won) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
+function shareText() { const sec = Math.round(G.ms / 1000); return `bVille Daily #${dailyNo()} 📷 ${G.won ? G.guesses.length : "X"}/6\n${G.guesses.map(g => SQ[g.c]).join("")}\n⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}   🔥 ${streak()}-day streak\nplaybville.com`; }
+function result() {
+  $("#sheet").innerHTML = `<div class="sheet" id="sh"><article class="card" role="dialog" aria-modal="true" aria-label="Today’s result">
+    <div class="ph">${SITE.photo ? `<img src="img/${esc(SITE.photo)}.jpg" alt="${esc(SITE.name)} in 2001">` : ""}</div>
+    <div class="k mono ${G.won ? "" : "u"}">${G.won ? `FOUND IN ${G.guesses.length} · ${streak()}-DAY STREAK` : "NOT TODAY. NEW LEAD TOMORROW."}</div>
+    <h2>${esc(SITE.name)}</h2><p class="a">${SITE.year ? "Built " + esc(SITE.year) : ""}${SITE.photo ? " · photo from the 2001 survey" : ""}</p>
+    <pre>${esc(shareText())}</pre>
+    <div class="r"><button class="btn" type="button" id="dshare">Share result</button><button class="btn g" type="button" id="dclose">Look around</button><a class="btn g" href="/world.html" style="text-decoration:none">Explore in 3D</a></div>
+    <p class="note">The share doesn’t give the building away. A new lead drops at midnight.</p></article></div>`;
+  $("#dshare").onclick = async () => { const text = shareText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere."); } } catch (e) {} };
+  $("#dclose").onclick = () => $("#sheet").innerHTML = "";
+  $("#sh").onclick = e => { if (e.target.id === "sh") $("#sheet").innerHTML = ""; };
+}
+
+function jumpTo(latLng, msg) {
+  sv.getPanorama({ location: latLng, radius: 60, source: google.maps.StreetViewSource.OUTDOOR }, (data, status) => {
+    if (status === "OK") pano.setPano(data.location.pano); else if (msg) toast("No Street View right there. Try tapping on a street.");
+  });
+}
+
+window.initSV = async function () {
+  const list = await (await fetch("world-sites.json")).json();
+  SITE = dailySite(list);
+  const saved = LOG[todayKey()]; if (saved) G = { guesses: saved.guesses || [], done: !!saved.done, won: !!saved.won, ms: saved.ms || 0 };
+  t0 = performance.now() - G.ms;
+  // the same starting point for everyone today: about 250 m from the building, in a direction picked by the day number
+  const site = { lat: SITE.lat, lng: SITE.lon };
+  START = move(site, 250, (dailyNo() * 137.5) % 360);
+  sv = new google.maps.StreetViewService();
+  map = new google.maps.Map($("#map"), { center: START, zoom: 16, disableDefaultUI: true, zoomControl: true, clickableIcons: false, gestureHandling: "greedy",
+    styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }] });
+  pano = new google.maps.StreetViewPanorama($("#pano"), { addressControl: false, fullscreenControl: false, motionTracking: false, motionTrackingControl: false, panControl: false, zoomControl: false, enableCloseButton: false, showRoadLabels: true, clickToGo: true, linksControl: true });
+  map.setStreetView(pano);
+  map.addListener("click", e => jumpTo(e.latLng, true));
+  pano.addListener("position_changed", () => { const p = pano.getPosition(); if (p && !map.getBounds()?.contains(p)) map.panTo(p); });
+  sv.getPanorama({ location: START, radius: 150, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
+    if (status === "OK") { pano.setPano(data.location.pano); pano.setPov({ heading: brg(data.location.latLng.toJSON(), site), pitch: 0 }); }
+    else jumpTo(site, false);
+  });
+  G.guesses.forEach(pin);
+  if (G.done) circles.push(new google.maps.Circle({ map, center: site, radius: 14, strokeColor: "#4CC38A", strokeWeight: 3, fillOpacity: 0, clickable: false }));
+  paintLead(); $("#bar").hidden = false;
+  $("#guess").onclick = guess;
+  $("#mapt").onclick = () => { const small = $("#app").classList.toggle("small"); $("#mapt").setAttribute("aria-pressed", !small); setTimeout(() => google.maps.event.trigger(pano, "resize"), 300); };
+  if (G.done) setTimeout(result, 400);
+};
+window.gm_authFailure = () => setup("Google turned the map key down. Check that the key allows this website and that billing is on.");
+
+function setup(why) {
+  document.body.innerHTML = `<div class="setup"><div><h1>Street View Daily</h1><p>${esc(why)}</p><p><a href="/world.html?daily">Play today’s Daily in 3D instead →</a></p></div></div>`;
+}
+if (!window.GMAPS_KEY) setup("This test version is almost ready. It needs a Google Maps key before it can open Street View.");
+else { const s = document.createElement("script"); s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(window.GMAPS_KEY) + "&callback=initSV&v=weekly&loading=async"; s.async = true; s.onerror = () => setup("Couldn’t reach Google Maps. Check your connection and try again."); document.head.append(s); }
+</script>
+</body>
+</html>
