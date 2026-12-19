@@ -25,7 +25,7 @@ const isFound = id => !!FOUND[id], isScouted = id => !!SCOUTED[id] || !!FOUND[id
 const finds = () => new Set([...Object.keys(FOUND), ...Object.keys(SCOUTED)]).size;
 const TITLES = [[78, "Legend"], [45, "Main Character"], [25, "Plugged In"], [12, "Insider"], [5, "In the Know"], [1, "Fresh"], [0, "New in town"]];
 const titleOf = n => TITLES.find(t => n >= t[0])[1];
-const UNLOCK = { walk: 0, cart: 5, drone: 12, gt: 25 };
+const UNLOCK = { walk: 0, cart: 0, drone: 12, gt: 25 };
 const unlocked = m => QS.get("unlock") === "all" || finds() >= UNLOCK[m];
 const HANDLE_A = ["woodward", "shainpark", "quarton", "rouge", "poppleton", "maple", "pierce", "merrill", "oldwoodward", "248", "lincoln", "brownst"];
 const HANDLE_B = ["after.dark", "static", "drift", "lowkey", "club", "mood", "wave", "run", "glow", "gold", "hours", "signal"];
@@ -707,7 +707,7 @@ function askHandle() {
   sheet(`<article class="card" role="dialog" aria-modal="true" aria-label="Pick your name">
     <div class="k mono">FIRST FIND</div><h2>Pick your name</h2><p class="a">It shows on the leaderboard and on your reels.</p>
     <div class="handles">${opts.map(h => `<button type="button" data-h="${h}">@${h}</button>`).join("")}<button type="button" data-h="">Shuffle</button></div></article>`);
-  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { if (!b.dataset.h) return askHandle(); HANDLE = b.dataset.h; store.set("bville3d-handle", HANDLE); TIPS.named = 1; store.set("bville3d-tips", TIPS); refreshMe(); closeSheet(); toast(`You’re @${HANDLE}. Find 5 sites to unlock the golf cart.`); });
+  document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { if (!b.dataset.h) return askHandle(); HANDLE = b.dataset.h; store.set("bville3d-handle", HANDLE); TIPS.named = 1; store.set("bville3d-tips", TIPS); refreshMe(); closeSheet(); toast(`You’re @${HANDLE}. Find 12 sites to unlock the drone.`); });
   document.querySelector("[data-h]").focus();
 }
 let toastT = 0;
