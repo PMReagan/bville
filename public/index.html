@@ -401,6 +401,8 @@ h1 .flame{width:.8em;height:.95em;flex:none;filter:drop-shadow(0 0 10px rgba(255
 .nompin path{fill:var(--orchid);stroke:#F1DEFF;stroke-width:1;filter:drop-shadow(0 0 4px rgba(199,125,255,.9));cursor:pointer}
 .nompin.adm path{fill:var(--torch);stroke:#FFE3A6;filter:drop-shadow(0 0 5px rgba(255,180,60,.9))}
 .regnew{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--bone);background:rgba(199,125,255,.16);border:1px solid rgba(199,125,255,.5);border-radius:99px;padding:6px 14px;font-size:14px;backdrop-filter:blur(6px)}
+.go3d{margin-top:8px;background:rgba(255,122,61,.16);border-color:rgba(255,160,80,.55)}.go3d b{color:#FFD58A!important}
+.btn3d{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;text-decoration:none;font-family:var(--f-label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:14px;color:#2A1604;background:linear-gradient(90deg,#FF7A3D,var(--torch));border-radius:99px;padding:7px 14px}
 .regnew b{font-family:var(--f-label);letter-spacing:.12em;text-transform:uppercase;color:#D9B3FF;font-size:13px}
 .legend .dot.reg{background:var(--orchid);border-color:#F1DEFF;border-radius:2px;transform:rotate(45deg)}
 /* ===== Accounts ===== */
@@ -491,6 +493,7 @@ footer p{margin:0 0 8px}
     <button class="introlink" id="introsign" type="button" data-auth="code">Played before? Enter your explorer code</button>
     <p class="who" id="introwho"></p>
     <a class="regnew" href="#nominate"><b>New</b> The People’s Register: nominate a house and let Birmingham vote</a>
+    <a class="regnew go3d" href="world.html"><b>New</b> Explore Birmingham in 3D: walk, bike or take a balloon</a>
     <ul class="three"><li><b>Follow</b>the lead</li><li><b>Dig</b>through time</li><li><b>Defend</b>the town</li></ul>
   </div>
   <div class="scroll" aria-hidden="true"></div>
@@ -553,6 +556,7 @@ footer p{margin:0 0 8px}
       <div class="zooms" role="group" aria-label="Map area"></div>
       <svg id="map" viewBox="0 0 400 420" role="img" aria-label="Expedition map of Birmingham with hidden sites"></svg>
       <div class="legend"><span><i class="dot"></i>Rumored site</span><span><i class="dot f"></i>Discovered</span><span><i class="dot reg"></i>Nominee</span><span>Tap a ? to follow the lead</span></div>
+      <a class="btn3d" href="world.html">Explore this map in 3D →</a>
     </div>
     <div class="alert" id="alert" aria-live="polite"></div>
   </section>
@@ -1392,7 +1396,8 @@ function paintNomForm(){
   paintIntroLive();
   const go = () => { $("#app").scrollIntoView({ behavior: RM ? "auto" : "smooth" }); setTimeout(welcome, RM ? 0 : 650); };
   $("#start").onclick = go; $(".scroll").onclick = go;
-  const route = () => { if (location.hash === "#nominate" || location.hash === "#register") { $("#app").scrollIntoView(); showTab("reg"); if (location.hash === "#nominate") setTimeout(openNominate, 400); history.replaceState(null, "", location.pathname); } };
+  const route = () => { const sm = location.hash.match(/^#site=([\w-]+)$/); if (sm && BY[sm[1]]) { history.replaceState(null, "", location.pathname); $("#app").scrollIntoView(); showTab("map"); setTimeout(() => openSite(sm[1]), 300); return; }
+    if (location.hash === "#nominate" || location.hash === "#register") { $("#app").scrollIntoView(); showTab("reg"); if (location.hash === "#nominate") setTimeout(openNominate, 400); history.replaceState(null, "", location.pathname); } };
   addEventListener("hashchange", route); setTimeout(route, 300); setTimeout(() => loadNoms(true), 800);
   const openHow = () => { $("#howsheet").hidden = false; document.body.style.overflow = "hidden"; $("#howx").focus(); };
   const closeHow = () => { $("#howsheet").hidden = true; document.body.style.overflow = ""; };
