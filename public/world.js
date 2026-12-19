@@ -836,7 +836,7 @@ function frame(now) {
     const asked = SITES.find(s => s.id === QS.get("site"));
     // First view: stand back from the main corner so its glowing marker (and its neighbours') are in frame
     const s0 = asked || SITES.find(s => s.id === "downtown-ford") || SITES[0];
-    [px, pz] = asked ? freeSpot(s0.x, s0.z + 6, false) : freeSpot(...toXZ(42.54622, -83.21443), true); // on Old Woodward, a block south of Maple
+    [px, pz] = asked ? freeSpot(s0.x, s0.z + 6, false) : freeSpot(64, 54, true); // on S. Old Woodward, a short block south of Maple, looking up to the main corner
     { const a = Math.atan2(s0.x - px, s0.z - pz); heading = a; yaw = a + Math.PI; }
     person.visible = true; cart.visible = drone.visible = gt.visible = false;
     camera.position.set(px + 160, 220, pz + 240);
