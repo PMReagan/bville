@@ -88,7 +88,7 @@ const compass = h => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(h /
 const fmt = m => { const ft = m * 3.28084; return ft < 1000 ? Math.round(ft / 10) * 10 + " ft" : (ft / 5280).toFixed(1) + " mi"; };
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
 
-let SITE, START, pano, map, sv, G = { guesses: [], done: false, won: false, ms: 0 }, t0 = 0, circles = [];
+let SITE, START, AREA, pano, map, sv, G = { guesses: [], done: false, won: false, ms: 0 }, t0 = 0, circles = [];
 
 function dailySite(list) { // identical to the 3D Daily, so both versions share the same lead each day
   const pool = list.filter(s => s.clue && !s.lost); let a = 20261219; const rnd2 = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -101,7 +101,7 @@ function paintLead() {
   $("#lead").hidden = false;
   $("#lead").innerHTML = `<div class="hd mono"><span><b>bVille Daily #${dailyNo()}</b> · ${n}/6</span><span>${G.done ? (G.won ? "Found" : "Out of tries") : ""}</span></div>
     <p>${esc(SITE.clue)}</p>
-    <div class="how">${G.done ? "Tap the result to share." : n ? "Keep walking. Face the building and tap <b>This is it</b>." : "Walk the street (tap the arrows), face the building, tap <b>This is it</b>. Tap the map to jump."}</div>
+    <div class="how">${G.done ? "Tap the result to share." : n ? "It’s inside the green circle on the map. Face it and tap <b>This is it</b>." : "It’s somewhere inside the <b>green circle</b> on the map. Walk (tap the arrows) or tap the map to jump. Face the building and tap <b>This is it</b>."}</div>
     ${n ? `<div class="sq">${G.guesses.map(g => `<span style="background:${SQC[g.c]}">${g.c === "g" ? "✓" : ""}</span>`).join("")}</div>` : ""}`;
   if (G.done) $("#lead").onclick = result;
 }
@@ -155,7 +155,10 @@ window.initSV = async function () {
   t0 = performance.now() - G.ms;
   // the same starting point for everyone today: about 250 m from the building, in a direction picked by the day number
   const site = { lat: SITE.lat, lng: SITE.lon };
-  START = move(site, 250, (dailyNo() * 137.5) % 360);
+  // the search area: a circle about two blocks across that holds the building, but not at its center
+  const AREA_R = 170;
+  AREA = move(site, 80, (dailyNo() * 137.5) % 360);
+  START = AREA;
   sv = new google.maps.StreetViewService();
   map = new google.maps.Map($("#map"), { center: START, zoom: 16, disableDefaultUI: true, zoomControl: true, clickableIcons: false, gestureHandling: "greedy",
     styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }] });
@@ -164,9 +167,11 @@ window.initSV = async function () {
   map.addListener("click", e => jumpTo(e.latLng, true));
   pano.addListener("position_changed", () => { const p = pano.getPosition(); if (p && !map.getBounds()?.contains(p)) map.panTo(p); });
   sv.getPanorama({ location: START, radius: 150, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
-    if (status === "OK") { pano.setPano(data.location.pano); pano.setPov({ heading: brg(data.location.latLng.toJSON(), site), pitch: 0 }); }
+    if (status === "OK") { pano.setPano(data.location.pano); pano.setPov({ heading: (dailyNo() * 71) % 360, pitch: 0 }); }
     else jumpTo(site, false);
   });
+  new google.maps.Circle({ map, center: AREA, radius: AREA_R, strokeColor: "#9EF0B8", strokeWeight: 2, strokeOpacity: .9, fillColor: "#9EF0B8", fillOpacity: .12, clickable: false });
+  map.fitBounds(new google.maps.Circle({ center: AREA, radius: AREA_R }).getBounds(), 8);
   G.guesses.forEach(pin);
   if (G.done) circles.push(new google.maps.Circle({ map, center: site, radius: 14, strokeColor: "#4CC38A", strokeWeight: 3, fillOpacity: 0, clickable: false }));
   paintLead(); $("#bar").hidden = false;
