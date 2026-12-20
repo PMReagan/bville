@@ -155,9 +155,9 @@ window.initSV = async function () {
   t0 = performance.now() - G.ms;
   // the same starting point for everyone today: about 250 m from the building, in a direction picked by the day number
   const site = { lat: SITE.lat, lng: SITE.lon };
-  // the search area: a circle about two blocks across that holds the building, but not at its center
-  const AREA_R = 170;
-  AREA = move(site, 80, (dailyNo() * 137.5) % 360);
+  // the search area: a circle about one block across that holds the building, but not at its center
+  const AREA_R = 90;
+  AREA = move(site, 40, (dailyNo() * 137.5) % 360);
   START = AREA;
   sv = new google.maps.StreetViewService();
   map = new google.maps.Map($("#map"), { center: START, zoom: 16, disableDefaultUI: true, zoomControl: true, clickableIcons: false, gestureHandling: "greedy",
