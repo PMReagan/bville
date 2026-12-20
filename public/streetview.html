@@ -47,6 +47,12 @@ button{font:inherit;color:inherit}
 .card pre{white-space:pre-wrap;font-family:var(--mono);font-size:13px;background:#0B0B0C;border-radius:12px;padding:10px 12px;margin:12px 0}
 .card .r{display:flex;gap:8px;flex-wrap:wrap}
 .card .note{font-size:12px;color:var(--mute)}
+.modes{display:contents}
+.seg{display:flex;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:9px 11px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:#111}
+#cart{position:absolute;z-index:3;left:0;right:0;bottom:0;height:15%;pointer-events:none;display:none}
+#app.cart #cart{display:block}
 .setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 .setup div{max-width:420px}
 .setup h1{font-weight:300;letter-spacing:-.04em;font-size:34px;margin:0 0 8px}
@@ -56,6 +62,13 @@ button{font:inherit;color:inherit}
 <body>
 <div id="app">
   <div id="pano"></div>
+  <svg id="cart" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 140 L0 70 Q200 40 400 70 L400 140 Z" fill="#F5F2EA"/>
+    <path d="M0 70 Q200 40 400 70" stroke="#C9C2B3" stroke-width="3" fill="none"/>
+    <rect x="0" y="0" width="14" height="140" fill="#2B2B2E"/><rect x="386" y="0" width="14" height="140" fill="#2B2B2E"/>
+    <circle cx="200" cy="138" r="46" fill="none" stroke="#1E1E20" stroke-width="10"/>
+    <path d="M154 138 L246 138" stroke="#1E1E20" stroke-width="8"/>
+  </svg>
   <div id="map"></div>
 </div>
 <div class="top">
@@ -63,6 +76,7 @@ button{font:inherit;color:inherit}
   <div class="lead glass" id="lead" hidden></div>
 </div>
 <div class="bar" id="bar" hidden>
+  <div class="seg glass" role="group" aria-label="Get around"><button type="button" data-m="walk" aria-pressed="true">🚶 Walk</button><button type="button" data-m="cart" aria-pressed="false">🛺 Cart</button></div>
   <button class="btn g" type="button" id="mapt" aria-pressed="true">Map</button>
   <button class="btn" type="button" id="guess">This is it</button>
 </div>
@@ -88,6 +102,7 @@ const compass = h => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(h /
 const fmt = m => { const ft = m * 3.28084; return ft < 1000 ? Math.round(ft / 10) * 10 + " ft" : (ft / 5280).toFixed(1) + " mi"; };
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
 
+let MODE = "walk", hops = 0, lastPos = null, me = null;
 let SITE, START, AREA, pano, map, sv, G = { guesses: [], done: false, won: false, ms: 0 }, t0 = 0, circles = [];
 
 function dailySite(list) { // identical to the 3D Daily, so both versions share the same lead each day
@@ -143,6 +158,7 @@ function result() {
 }
 
 function jumpTo(latLng, msg) {
+  hops = 0;
   sv.getPanorama({ location: latLng, radius: 60, source: google.maps.StreetViewSource.OUTDOOR }, (data, status) => {
     if (status === "OK") pano.setPano(data.location.pano); else if (msg) toast("No Street View right there. Try tapping on a street.");
   });
@@ -164,6 +180,21 @@ window.initSV = async function () {
     styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }] });
   pano = new google.maps.StreetViewPanorama($("#pano"), { addressControl: false, fullscreenControl: false, motionTracking: false, motionTrackingControl: false, panControl: false, zoomControl: false, enableCloseButton: false, showRoadLabels: true, clickToGo: true, linksControl: true });
   map.setStreetView(pano);
+  // you, on the map: a gold dot with a pointer for where you're facing
+  me = new google.maps.Marker({ map, clickable: false, zIndex: 99, icon: { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 6, fillColor: "#F0C36A", fillOpacity: 1, strokeColor: "#111", strokeWeight: 2, rotation: 0 } });
+  const moveMe = () => { const p = pano.getPosition(); if (p) { me.setPosition(p); const ic = me.getIcon(); ic.rotation = pano.getPov().heading; me.setIcon(ic); } };
+  pano.addListener("pov_changed", moveMe);
+  // the golf cart: each tap on an arrow rolls you about three stops down the street
+  pano.addListener("position_changed", () => {
+    moveMe(); const p = pano.getPosition(); if (!p) return;
+    const now = { lat: p.lat(), lng: p.lng() };
+    if (MODE === "cart" && lastPos && hops > 0) {
+      const dir = brg(lastPos, now); hops--;
+      setTimeout(() => { const L = pano.getLinks() || []; let best = null, bd = 50; for (const l of L) { const dd = Math.abs(((l.heading - dir) + 540) % 360 - 180); if (dd < bd) { bd = dd; best = l; } } if (best) pano.setPano(best.pano); else hops = 0; }, 260);
+    } else if (MODE === "cart") hops = 2;
+    lastPos = now;
+  });
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { MODE = b.dataset.m; hops = MODE === "cart" ? 2 : 0; document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#app").classList.toggle("cart", MODE === "cart"); toast(MODE === "cart" ? "Golf cart: each tap rolls you a good way down the street." : "On foot: one step per tap."); });
   map.addListener("click", e => jumpTo(e.latLng, true));
   pano.addListener("position_changed", () => { const p = pano.getPosition(); if (p && !map.getBounds()?.contains(p)) map.panTo(p); });
   sv.getPanorama({ location: START, radius: 150, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
