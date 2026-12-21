@@ -1,3 +1,4 @@
 .netlify
 node_modules
 public/world-data.json
+public/maps-key.js
