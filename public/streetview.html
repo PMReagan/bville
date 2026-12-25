@@ -131,7 +131,7 @@ function paintLead() {
   $("#lead").onclick = G.done ? result : null;
 }
 function playAgain() { location.search = "?mode=" + MODE + "&practice=" + Date.now().toString(36); }
-function save() { G.ms = Math.round(performance.now() - t0); const L = store.get(LOGKEY(), {}) || {}; L[todayKey()] = { n: dailyNo(), ...G }; store.set(LOGKEY(), L); }
+function save() { G.ms = Math.round(performance.now() - t0); const L = PRACTICE ? {} : (store.get(LOGKEY(), {}) || {}); L[PRACTICE || todayKey()] = { n: dailyNo(), ...G }; store.set(LOGKEY(), L); }
 function streak() { const L = store.get(LOGKEY(), {}) || {}; let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (L[k] && L[k].won) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
 
 // ---------- 📍 Where is this?
@@ -215,7 +215,7 @@ window.initSV = async function () {
     SITE = pool[h % pool.length];
   }
   SITEP = { lat: SITE.lat, lng: SITE.lon };
-  const saved = (store.get(LOGKEY(), {}) || {})[todayKey()];
+  const saved = (store.get(LOGKEY(), {}) || {})[PRACTICE || todayKey()];
   G = saved ? { guesses: saved.guesses || [], done: !!saved.done, won: !!saved.won, ms: saved.ms || 0, clue: !!saved.clue } : { guesses: [], done: false, won: false, ms: 0, clue: false };
   clueShown = G.clue; t0 = performance.now() - G.ms;
   sv = new google.maps.StreetViewService();
