@@ -58,9 +58,15 @@ button{font:inherit;color:inherit}
 .pick b{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em}
 .pick span{display:block;color:var(--mute);font-size:13px;margin-top:3px}
 .pick em{font-style:normal;color:var(--mint);font-size:12px}
-#shuf{position:absolute;z-index:4;left:0;right:0;bottom:14px;display:none;justify-content:center;pointer-events:none}
+#shuf{position:absolute;z-index:4;left:0;right:0;top:46%;display:none;justify-content:center;pointer-events:none}
 #shuf span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.45);padding:8px 14px;border-radius:999px}
 #app.shuffling #shuf{display:grid}
+#rider,#walker{position:absolute;z-index:3;left:50%;bottom:0;transform:translateX(-50%);pointer-events:none;display:none}
+#rider{width:min(62vw,340px)}
+#walker{width:min(18vw,92px);left:24%}
+#app.shuffling #rider{display:block;animation:bob .32s ease-in-out infinite alternate}
+#app:not(.shuffling).ready #walker{display:block}
+@keyframes bob{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-3px)}}
 .setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 .setup div{max-width:420px}
 .setup h1{font-weight:300;letter-spacing:-.04em;font-size:34px;margin:0 0 8px}
@@ -70,6 +76,30 @@ button{font:inherit;color:inherit}
 <body>
 <div id="app" class="nomap">
   <div id="pw"><div id="pano"></div><div id="shuf"><span>ON THE WAY…</span></div>
+    <svg id="rider" viewBox="0 0 340 230" aria-hidden="true">
+      <!-- golf cart seen from behind, with you in it -->
+      <ellipse cx="170" cy="222" rx="150" ry="8" fill="#000" opacity=".35"/>
+      <rect x="40" y="18" width="260" height="16" rx="6" fill="#F4F1EA"/><rect x="40" y="30" width="260" height="5" fill="#D9D3C6"/>
+      <rect x="58" y="34" width="9" height="120" fill="#2B2B2E"/><rect x="273" y="34" width="9" height="120" fill="#2B2B2E"/>
+      <path d="M135 150 Q135 110 170 104 Q205 110 205 150 Z" fill="#EFE7D8"/>
+      <circle cx="170" cy="86" r="22" fill="#2A1F1A"/><path d="M150 84 Q170 60 190 84" fill="#33261F"/>
+      <rect x="146" y="80" width="6" height="12" rx="3" fill="#C99A78"/><rect x="188" y="80" width="6" height="12" rx="3" fill="#C99A78"/>
+      <rect x="92" y="128" width="156" height="34" rx="10" fill="#1E1E20"/>
+      <rect x="44" y="150" width="252" height="48" rx="12" fill="#F4F1EA"/>
+      <rect x="44" y="186" width="252" height="12" rx="6" fill="#D9D3C6"/>
+      <rect x="58" y="162" width="26" height="12" rx="4" fill="#E0463C"/><rect x="256" y="162" width="26" height="12" rx="4" fill="#E0463C"/>
+      <rect x="140" y="164" width="60" height="16" rx="3" fill="#fff" stroke="#bbb"/><text x="170" y="176" font-family="Geist,system-ui" font-size="11" font-weight="700" text-anchor="middle" fill="#111">bVILLE</text>
+      <rect x="54" y="190" width="34" height="34" rx="9" fill="#151517"/><rect x="252" y="190" width="34" height="34" rx="9" fill="#151517"/>
+    </svg>
+    <svg id="walker" viewBox="0 0 92 200" aria-hidden="true">
+      <!-- you, standing, seen from behind -->
+      <ellipse cx="46" cy="194" rx="30" ry="6" fill="#000" opacity=".35"/>
+      <rect x="28" y="120" width="15" height="70" rx="7" fill="#1E2433"/><rect x="49" y="120" width="15" height="70" rx="7" fill="#1E2433"/>
+      <path d="M18 70 Q18 48 46 46 Q74 48 74 70 L72 128 Q46 136 20 128 Z" fill="#EFE7D8"/>
+      <rect x="10" y="60" width="12" height="58" rx="6" fill="#EFE7D8"/><rect x="70" y="60" width="12" height="58" rx="6" fill="#EFE7D8"/>
+      <path d="M22 54 L66 104" stroke="#7A5A3A" stroke-width="5"/><rect x="58" y="98" width="22" height="24" rx="4" fill="#9A6E45"/>
+      <circle cx="46" cy="30" r="20" fill="#2A1F1A"/><path d="M27 28 Q46 6 65 28" fill="#33261F"/>
+    </svg>
     <svg id="aim" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="27" cy="27" r="3" fill="#fff"/><path d="M27 0v12M27 42v12M0 27h12M42 27h12" stroke="#fff" stroke-width="2.5" opacity=".9"/></svg>
   </div>
   <div id="map"></div>
@@ -257,6 +287,7 @@ window.initSV = async function () {
     // Where: face the building. Spot: start turned away by a day-dependent amount, so you have to look for it.
     const start = spot && !G.done ? face + ((dailyNo() % 2 ? 1 : -1) * (70 + (dailyNo() * 37) % 60)) : face;
     pano.setPov({ heading: (start + 360) % 360, pitch: 3 });
+    $("#app").classList.add("ready");
   }));
   if (!spot) {
     $("#app").classList.remove("nomap");
