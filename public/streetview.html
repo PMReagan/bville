@@ -40,7 +40,10 @@ button{font:inherit;color:inherit}
 .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:500;font-size:16px;cursor:pointer;background:#fff;color:#111;text-decoration:none;display:inline-block}
 .btn.g{background:rgba(18,18,20,.62);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .btn[disabled]{opacity:.45}
-.btn.turn{padding:13px 18px;font-size:18px;touch-action:none;-webkit-user-select:none;user-select:none}
+#wheel{position:fixed;z-index:6;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));width:124px;height:124px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#wheel svg{width:100%;height:100%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+#wheel small{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:600 9px/1 var(--mono);letter-spacing:.12em;color:#fff;text-shadow:0 1px 3px #000}
+#app.shuffling ~ #wheel{opacity:.35}
 .toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;font-size:14px;max-width:92vw;text-align:center}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .card{width:min(440px,100%);max-height:92vh;overflow:auto;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -110,7 +113,15 @@ button{font:inherit;color:inherit}
   <div class="row1"><a class="brand glass" href="/">bVille</a><a class="tag glass mono" href="?" id="switch">STREET VIEW TEST · SWITCH</a></div>
   <div class="lead glass" id="lead" hidden></div>
 </div>
-<div class="bar" id="bar" hidden><button class="btn g turn" type="button" id="tl" aria-label="Turn left" hidden>◀</button><button class="btn" type="button" id="go" disabled>Lock it in</button><button class="btn g turn" type="button" id="tr" aria-label="Turn right" hidden>▶</button></div>
+<div class="bar" id="bar" hidden><button class="btn" type="button" id="go" disabled>Lock it in</button></div>
+<div id="wheel" hidden><svg viewBox="0 0 120 120" aria-hidden="true">
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#1C1C1F" stroke-width="13"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+  <path d="M60 60 L14 52 M60 60 L106 52 M60 60 L60 108" stroke="#1C1C1F" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="17" fill="#1C1C1F" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+  <text x="60" y="64" font-family="Geist,system-ui" font-size="11" font-weight="700" text-anchor="middle" fill="#F0C36A">bV</text>
+  <rect x="55" y="4" width="10" height="12" rx="3" fill="#F0C36A"/>
+</svg><small>STEER</small></div>
 <div class="toast glass" id="toast" hidden></div>
 <div id="sheet"></div>
 <script src="maps-key.js"></script>
@@ -297,6 +308,7 @@ window.initSV = async function () {
     const start = spot && !G.done ? face + ((dailyNo() % 2 ? 1 : -1) * (70 + (dailyNo() * 37) % 60)) : face;
     pano.setPov({ heading: (start + 360) % 360, pitch: 3 });
     $("#app").classList.add("ready");
+    setTimeout(() => { const v = pano.getPov(); pano.setPov({ heading: (v.heading + 0.2) % 360, pitch: v.pitch }); }, 500);
   }));
   if (!spot) {
     $("#app").classList.remove("nomap");
@@ -310,14 +322,17 @@ window.initSV = async function () {
   } else {
     $("#app").classList.add("spot");
     $("#go").textContent = "This is it"; $("#go").disabled = false; $("#go").onclick = spotGuess;
-    // turn buttons: a tap turns 15°, holding keeps turning
-    for (const [id, dir] of [["#tl", -1], ["#tr", 1]]) {
-      const b = $(id); b.hidden = false; let timer = null;
-      const turn = d => { const v = pano.getPov(); pano.setPov({ heading: (v.heading + d + 360) % 360, pitch: v.pitch }); };
-      const stop = () => { clearInterval(timer); timer = null; };
-      b.addEventListener("pointerdown", e => { e.preventDefault(); turn(dir * 8); stop(); timer = setInterval(() => turn(dir * 1.5), 40); });
-      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
-    }
+    // the steering wheel: turn it and the view turns; how far you turn it sets how fast
+    const W = $("#wheel"), WS = W.querySelector("svg"); W.hidden = false;
+    let startX = null, ang = 0, lastT = 0;
+    const spin = t => { const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+      if (startX === null) ang *= Math.pow(0.0005, dt);              // springs back to center
+      if (Math.abs(ang) > 0.5) { const v = pano.getPov(); pano.setPov({ heading: (v.heading + (ang / 110) * 50 * dt + 360) % 360, pitch: v.pitch }); }
+      WS.style.transform = `rotate(${ang}deg)`; requestAnimationFrame(spin); };
+    requestAnimationFrame(t => { lastT = t; spin(t); });
+    W.addEventListener("pointerdown", e => { e.preventDefault(); startX = e.clientX - ang / 0.9; W.setPointerCapture(e.pointerId); });
+    W.addEventListener("pointermove", e => { if (startX !== null) ang = Math.max(-110, Math.min(110, (e.clientX - startX) * 0.9)); });
+    ["pointerup", "pointercancel"].forEach(ev => W.addEventListener(ev, () => startX = null));
   }
   if (G.done) $("#go").disabled = true;
   $("#bar").hidden = false; paintLead();
