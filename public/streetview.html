@@ -22,6 +22,7 @@ button{font:inherit;color:inherit}
 #app.nomap #map{display:none}
 #aim{position:absolute;z-index:3;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none}
 #app.spot #aim{display:block}
+#app.shuffling #aim{display:none}
 .top{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .top > *{pointer-events:auto}
 .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -245,7 +246,7 @@ window.initSV = async function () {
     }
     $("#app").classList.remove("shuffling"); if (!G.done) $("#go").disabled = false;
   }
-  const ride = (!spot && !G.done) ? shuffle() : Promise.resolve();
+  const ride = !G.done ? shuffle() : Promise.resolve();   // both modes open with the street-level drive
   ride.then(() => sv.getPanorama({ location: SITEP, radius: spot ? 60 : 45, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
     if (status !== "OK") return setup("Google has no Street View in front of today’s building. Try the 3D Daily instead.");
     home = data.location.pano; pano.setPano(home);
