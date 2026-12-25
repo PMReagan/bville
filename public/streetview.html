@@ -118,12 +118,14 @@ function paintLead() {
   const showClue = MODE === "spot" || clueShown || G.done;
   $("#lead").innerHTML = `<div class="hd mono"><span><b>bVille Daily #${dailyNo()}</b> · ${m.icon} ${esc(m.name)} · ${n}/${m.tries}</span><span>${G.done ? (G.won ? "Got it" : "Out of tries") : ""}</span></div>
     ${showClue ? `<p>${esc(SITE.clue)}</p>` : ""}
-    <div class="how">${G.done ? "Tap here to see the answer and share." : m.how}</div>
+    <div class="how">${G.done ? "Round over. Tap here to see the answer, or <button class=\"clue\" type=\"button\" id=\"again\">Play again (test)</button>" : m.how}</div>
     ${!showClue ? `<button class="clue" type="button" id="clue">Need a clue? Show the lead</button>` : ""}
     ${n ? `<div class="sq">${G.guesses.map(g => `<span style="background:${SQC[g.c]}">${g.c === "g" ? "✓" : ""}</span>`).join("")}</div>` : ""}`;
   if ($("#clue")) $("#clue").onclick = e => { e.stopPropagation(); clueShown = true; G.clue = true; save(); paintLead(); };
+  if ($("#again")) $("#again").onclick = e => { e.stopPropagation(); playAgain(); };
   $("#lead").onclick = G.done ? result : null;
 }
+function playAgain() { const L = store.get(LOGKEY(), {}) || {}; delete L[todayKey()]; store.set(LOGKEY(), L); location.reload(); }
 function save() { G.ms = Math.round(performance.now() - t0); const L = store.get(LOGKEY(), {}) || {}; L[todayKey()] = { n: dailyNo(), ...G }; store.set(LOGKEY(), L); }
 function streak() { const L = store.get(LOGKEY(), {}) || {}; let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (L[k] && L[k].won) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
 
@@ -179,11 +181,12 @@ function result() {
     <h2>${esc(SITE.name)}</h2><p class="a">${SITE.year ? "Built " + esc(SITE.year) : ""}${SITE.photo ? " · photo from the 2001 survey" : ""}</p>
     <p class="a" style="margin-top:8px">${esc(SITE.clue)}</p>
     <pre>${esc(shareText())}</pre>
-    <div class="r"><button class="btn" type="button" id="dshare">Share result</button><button class="btn g" type="button" id="dclose">Look around</button></div>
+    <div class="r"><button class="btn" type="button" id="dshare">Share result</button><button class="btn g" type="button" id="dclose">Look around</button><button class="btn g" type="button" id="dagain">Play again (test)</button></div>
     <div class="r" style="margin-top:8px"><a class="btn g" href="?mode=${other}">Try ${MODES[other].icon} ${MODES[other].name}</a><a class="btn g" href="/world.html">Explore in 3D</a></div>
     <p class="note">The share doesn’t give the building away. A new one drops at midnight.</p></article></div>`;
   $("#dshare").onclick = async () => { const text = shareText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere."); } } catch (e) {} };
   $("#dclose").onclick = () => $("#sheet").innerHTML = "";
+  $("#dagain").onclick = playAgain;
   $("#sh").onclick = e => { if (e.target.id === "sh") $("#sheet").innerHTML = ""; };
 }
 
