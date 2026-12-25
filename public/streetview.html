@@ -18,7 +18,8 @@ button{font:inherit;color:inherit}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
 #pw{position:relative;min-height:0}
 #pano{position:absolute;inset:0}
-#map{height:40vh;min-height:200px;border-top:1px solid rgba(255,255,255,.14)}
+#map{height:52vh;min-height:240px;border-top:1px solid rgba(255,255,255,.14);transition:height .25s}
+#app.bigmap #map{height:76vh}
 #app.nomap #map{display:none}
 #aim{position:absolute;z-index:3;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none}
 #app.spot #aim{display:block}
@@ -74,7 +75,7 @@ button{font:inherit;color:inherit}
   <div class="row1"><a class="brand glass" href="/">bVille</a><a class="tag glass mono" href="?" id="switch">STREET VIEW TEST · SWITCH</a></div>
   <div class="lead glass" id="lead" hidden></div>
 </div>
-<div class="bar" id="bar" hidden><button class="btn" type="button" id="go" disabled>Lock it in</button></div>
+<div class="bar" id="bar" hidden><button class="btn g" type="button" id="big" hidden>⤢ Bigger map</button><button class="btn" type="button" id="go" disabled>Lock it in</button></div>
 <div class="toast glass" id="toast" hidden></div>
 <div id="sheet"></div>
 <script src="maps-key.js"></script>
@@ -130,7 +131,7 @@ function streak() { const L = store.get(LOGKEY(), {}) || {}; let n = 0; const d 
 function wherePick(latLng) {
   if (G.done) return;
   pick = latLng.toJSON();
-  if (!pickMarker) pickMarker = new google.maps.Marker({ map, clickable: false, zIndex: 50, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 9, fillColor: "#fff", fillOpacity: 1, strokeColor: "#111", strokeWeight: 3 } });
+  if (!pickMarker) pickMarker = new google.maps.Marker({ map, clickable: false, zIndex: 50, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 12, fillColor: "#fff", fillOpacity: 1, strokeColor: "#111", strokeWeight: 3 }, label: { text: "?", color: "#111", fontWeight: "700" } });
   pickMarker.setPosition(pick); $("#go").disabled = false;
 }
 function whereGuess() {
@@ -142,7 +143,9 @@ function whereGuess() {
   if (hit || G.guesses.length >= M().tries) return finish(hit);
   save(); paintLead(); toast(`${fmt(d)} off. Try ${g.dir} of there.`);
 }
-function dot(g) { new google.maps.Circle({ map, center: g.at, radius: 14, strokeColor: "#fff", strokeWeight: 2, fillColor: SQC[g.c], fillOpacity: 1, clickable: false }); }
+let nDot = 0;
+function dot(g) { nDot++; new google.maps.Marker({ map, position: g.at, clickable: false, zIndex: 40 + nDot, label: { text: String(nDot), color: "#111", fontWeight: "700", fontSize: "12px" }, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 12, fillColor: SQC[g.c], fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2.5 } }); }
+function answer() { new google.maps.Marker({ map, position: SITEP, clickable: false, zIndex: 99, label: { text: "★", color: "#fff", fontSize: "16px" }, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 15, fillColor: "#4CC38A", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 3 } }); }
 
 // ---------- 🎯 Spot it
 function spotGuess() {
@@ -160,7 +163,7 @@ function spotGuess() {
 function finish(won) {
   G.done = true; G.won = won; save();
   if (won && !SCOUTED[SITE.id]) { SCOUTED[SITE.id] = Date.now(); store.set("bville3d-scouted", SCOUTED); }
-  if (MODE === "where") { new google.maps.Circle({ map, center: SITEP, radius: 18, strokeColor: "#4CC38A", strokeWeight: 4, fillOpacity: 0, clickable: false }); map.panTo(SITEP); }
+  if (MODE === "where") { answer(); map.panTo(SITEP); if (map.getZoom() < 16) map.setZoom(16); }
   else pano.setPov({ heading: brg(pano.getPosition().toJSON(), SITEP), pitch: 4 });
   $("#go").disabled = true; paintLead(); setTimeout(result, 900);
 }
@@ -222,7 +225,9 @@ window.initSV = async function () {
       styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }] });
     map.addListener("click", e => wherePick(e.latLng));
     G.guesses.forEach(dot);
-    if (G.done) new google.maps.Circle({ map, center: SITEP, radius: 18, strokeColor: "#4CC38A", strokeWeight: 4, fillOpacity: 0, clickable: false });
+    if (G.done) answer();
+    $("#big").hidden = false;
+    $("#big").onclick = () => { const on = $("#app").classList.toggle("bigmap"); $("#big").textContent = on ? "⤡ Smaller map" : "⤢ Bigger map"; };
     $("#go").textContent = "Lock it in"; $("#go").onclick = whereGuess;
   } else {
     $("#app").classList.add("spot");
