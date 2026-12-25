@@ -18,8 +18,7 @@ button{font:inherit;color:inherit}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
 #pw{position:relative;min-height:0}
 #pano{position:absolute;inset:0}
-#map{height:52vh;min-height:240px;border-top:1px solid rgba(255,255,255,.14);transition:height .25s}
-#app.bigmap #map{height:76vh}
+#map{height:42vh;min-height:220px;border-top:1px solid rgba(255,255,255,.14)}
 #app.nomap #map{display:none}
 #aim{position:absolute;z-index:3;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none}
 #app.spot #aim{display:block}
@@ -75,7 +74,7 @@ button{font:inherit;color:inherit}
   <div class="row1"><a class="brand glass" href="/">bVille</a><a class="tag glass mono" href="?" id="switch">STREET VIEW TEST · SWITCH</a></div>
   <div class="lead glass" id="lead" hidden></div>
 </div>
-<div class="bar" id="bar" hidden><button class="btn g" type="button" id="big" hidden>⤢ Bigger map</button><button class="btn" type="button" id="go" disabled>Lock it in</button></div>
+<div class="bar" id="bar" hidden><button class="btn" type="button" id="go" disabled>Lock it in</button></div>
 <div class="toast glass" id="toast" hidden></div>
 <div id="sheet"></div>
 <script src="maps-key.js"></script>
@@ -93,13 +92,14 @@ const SQ = { g: "🟩", y: "🟨", o: "🟧", r: "🟥" }, SQC = { g: "#4CC38A",
 const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 function dist(a, b) { const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng); const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 function brg(a, b) { const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat)), x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng)); return (deg(Math.atan2(y, x)) + 360) % 360; }
+function move(p, m, h) { const d = m / R, t = rad(h), la = rad(p.lat), lo = rad(p.lng); const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(t)); const lo2 = lo + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2)); return { lat: deg(la2), lng: deg(lo2) }; }
 const angDiff = (a, b) => ((a - b) + 540) % 360 - 180;           // signed, -180..180
 const compass = h => ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(h / 45) % 8];
 const fmt = m => { const ft = m * 3.28084; return ft < 1000 ? Math.round(ft / 10) * 10 + " ft" : (ft / 5280).toFixed(1) + " mi"; };
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3400); }
 
 const MODES = {
-  where: { icon: "📍", name: "Where is this?", tries: 3, how: "You’re standing in front of today’s building. Look around, then tap the map where you think you are." },
+  where: { icon: "📍", name: "Where is this?", tries: 3, how: "You’re standing in front of today’s building, somewhere on this map. Look around, then tap the spot where you think you are." },
   spot: { icon: "🎯", name: "Spot it", tries: 3, how: "Today’s building is in view. Turn until it’s in the circle, then tap <b>This is it</b>." },
 };
 let MODE = QS.get("mode"), SITE, SITEP, pano, map, sv, pick = null, pickMarker = null, G, t0 = 0, clueShown = false;
@@ -163,7 +163,7 @@ function spotGuess() {
 function finish(won) {
   G.done = true; G.won = won; save();
   if (won && !SCOUTED[SITE.id]) { SCOUTED[SITE.id] = Date.now(); store.set("bville3d-scouted", SCOUTED); }
-  if (MODE === "where") { answer(); map.panTo(SITEP); if (map.getZoom() < 16) map.setZoom(16); }
+  if (MODE === "where") { answer(); map.panTo(SITEP); if (map.getZoom() < 17) map.setZoom(17); }
   else pano.setPov({ heading: brg(pano.getPosition().toJSON(), SITEP), pitch: 4 });
   $("#go").disabled = true; paintLead(); setTimeout(result, 900);
 }
@@ -221,13 +221,12 @@ window.initSV = async function () {
   });
   if (!spot) {
     $("#app").classList.remove("nomap");
-    map = new google.maps.Map($("#map"), { center: { lat: 42.5467, lng: -83.2125 }, zoom: 14, disableDefaultUI: true, zoomControl: true, clickableIcons: false, gestureHandling: "greedy", draggableCursor: "crosshair",
+    const near = move(SITEP, 90, (dailyNo() * 137.5) % 360);   // a short way off, so the center isn't the answer
+    map = new google.maps.Map($("#map"), { center: near, zoom: 17, disableDefaultUI: true, zoomControl: true, clickableIcons: false, gestureHandling: "greedy", draggableCursor: "crosshair",
       styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }] });
     map.addListener("click", e => wherePick(e.latLng));
     G.guesses.forEach(dot);
     if (G.done) answer();
-    $("#big").hidden = false;
-    $("#big").onclick = () => { const on = $("#app").classList.toggle("bigmap"); $("#big").textContent = on ? "⤡ Smaller map" : "⤢ Bigger map"; };
     $("#go").textContent = "Lock it in"; $("#go").onclick = whereGuess;
   } else {
     $("#app").classList.add("spot");
