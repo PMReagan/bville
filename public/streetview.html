@@ -57,10 +57,9 @@ button{font:inherit;color:inherit}
 .pick b{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em}
 .pick span{display:block;color:var(--mute);font-size:13px;margin-top:3px}
 .pick em{font-style:normal;color:var(--mint);font-size:12px}
-#shuf{position:absolute;z-index:4;inset:0;display:none;place-items:center;pointer-events:none;background:radial-gradient(transparent 40%,rgba(0,0,0,.55))}
+#shuf{position:absolute;z-index:4;left:0;right:0;bottom:14px;display:none;justify-content:center;pointer-events:none}
 #shuf span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.45);padding:8px 14px;border-radius:999px}
 #app.shuffling #shuf{display:grid}
-#app.shuffling #pano{filter:blur(1.5px) saturate(1.2)}
 .setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 .setup div{max-width:420px}
 .setup h1{font-weight:300;letter-spacing:-.04em;font-size:34px;margin:0 0 8px}
@@ -69,7 +68,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div id="app" class="nomap">
-  <div id="pw"><div id="pano"></div><div id="shuf"><span>TAKING YOU SOMEWHERE…</span></div>
+  <div id="pw"><div id="pano"></div><div id="shuf"><span>ON THE WAY…</span></div>
     <svg id="aim" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="27" cy="27" r="3" fill="#fff"/><path d="M27 0v12M27 42v12M0 27h12M42 27h12" stroke="#fff" stroke-width="2.5" opacity=".9"/></svg>
   </div>
   <div id="map"></div>
@@ -225,14 +224,24 @@ window.initSV = async function () {
   pano.addListener("pano_changed", () => { if (home && pano.getPano() !== home) pano.setPano(home); });
   const spot = MODE === "spot";
   const findPano = (loc, r) => new Promise(res => sv.getPanorama({ location: loc, radius: r, source: google.maps.StreetViewSource.OUTDOOR }, (d, st) => res(st === "OK" ? d : null)));
-  async function shuffle() { // eight quick stops around town, then the real spot
+  async function shuffle() { // a fast drive at street level, from a few blocks away to the building
     $("#app").classList.add("shuffling"); $("#go").disabled = true;
     let seed = 0; for (const ch of (PRACTICE || "d" + dailyNo())) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-    for (let i = 0; i < 8; i++) {
-      const d = await findPano({ lat: 42.533 + rnd() * 0.028, lng: -83.238 + rnd() * 0.046 }, 250);
-      if (d) { pano.setPano(d.location.pano); pano.setPov({ heading: rnd() * 360, pitch: 0 }); }
-      await new Promise(r => setTimeout(r, 380));
+    const meta = id => new Promise(res => sv.getPanorama({ pano: id }, (d, st) => res(st === "OK" ? d : null)));
+    let cur = await findPano(move(SITEP, 450 + rnd() * 250, rnd() * 360), 200);
+    const seen = new Set(), t0 = performance.now();
+    for (let step = 0; cur && step < 110 && performance.now() - t0 < 14000; step++) {
+      const here = cur.location.latLng.toJSON(); seen.add(cur.location.pano);
+      if (dist(here, SITEP) < 35) break;
+      const want = brg(here, SITEP);
+      // take the street that points most toward the building; avoid going back the way we came
+      const links = (cur.links || []).filter(l => !seen.has(l.pano)).sort((a, b) => Math.abs(angDiff(a.heading, want)) - Math.abs(angDiff(b.heading, want)));
+      const next = links[0]; if (!next) break;
+      const tick = performance.now();
+      pano.setPano(next.pano); pano.setPov({ heading: next.heading, pitch: 0 });
+      cur = await meta(next.pano);
+      await new Promise(r => setTimeout(r, Math.max(0, 150 - (performance.now() - tick))));
     }
     $("#app").classList.remove("shuffling"); if (!G.done) $("#go").disabled = false;
   }
