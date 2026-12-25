@@ -28,14 +28,14 @@ button{font:inherit;color:inherit}
 .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{display:inline-flex;align-items:center;text-decoration:none;color:#fff;font-weight:600;font-size:17px;letter-spacing:-.04em;border-radius:999px;padding:7px 14px}
 .tag{font-size:10px;color:var(--mute);border-radius:999px;padding:7px 11px;text-decoration:none}
-.lead{border-radius:18px;padding:10px 14px}
-.lead .hd{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.lead{border-radius:18px;padding:12px 16px;background:rgba(12,12,14,.78)}
+.lead .hd{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .lead .hd b{color:#fff;font-weight:500}
-.lead p{margin:6px 0 4px;font-size:15px;line-height:1.35;letter-spacing:-.01em}
-.lead .how{font-size:12px;color:var(--mute)}
-.lead .clue{background:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 10px;font-size:12px;margin-top:6px;cursor:pointer}
+.lead p{margin:8px 0 6px;font-size:20px;line-height:1.35;letter-spacing:-.01em;font-weight:500}
+.lead .how{font-size:15px;line-height:1.35;color:rgba(245,245,244,.8)}
+.lead .clue{background:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px;font-size:15px;margin-top:8px;cursor:pointer}
 .sq{display:flex;gap:4px;margin-top:6px}
-.sq span{width:18px;height:18px;border-radius:5px;font-size:10px;display:grid;place-items:center}
+.sq span{width:24px;height:24px;border-radius:6px;font-size:13px;display:grid;place-items:center}
 .bar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
 .btn{border:0;border-radius:999px;padding:13px 22px;font-weight:500;font-size:16px;cursor:pointer;background:#fff;color:#111;text-decoration:none;display:inline-block}
 .btn.g{background:rgba(18,18,20,.62);color:#fff;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit}
 #wheel svg{width:100%;height:100%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 #wheel small{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:600 9px/1 var(--mono);letter-spacing:.12em;color:#fff;text-shadow:0 1px 3px #000}
 #app.shuffling ~ #wheel{opacity:.35}
-.toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;font-size:14px;max-width:92vw;text-align:center}
+.toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));padding:12px 18px;border-radius:999px;font-size:17px;max-width:92vw;text-align:center}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .card{width:min(440px,100%);max-height:92vh;overflow:auto;background:#141416;border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 @media (min-width:700px){.sheet{align-items:center}.card{border-radius:26px}}
