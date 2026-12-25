@@ -68,6 +68,7 @@ button{font:inherit;color:inherit}
 #app.shuffling #rider{display:block;animation:bob .32s ease-in-out infinite alternate}
 #app:not(.shuffling).ready #walker{display:block}
 @keyframes bob{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-3px)}}
+#drag{position:absolute;z-index:2;inset:0;touch-action:none;cursor:grab}
 .setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 .setup div{max-width:420px}
 .setup h1{font-weight:300;letter-spacing:-.04em;font-size:34px;margin:0 0 8px}
@@ -76,7 +77,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div id="app" class="nomap">
-  <div id="pw"><div id="pano"></div><div id="shuf"><span>ON THE WAY…</span></div>
+  <div id="pw"><div id="pano"></div><div id="drag" aria-hidden="true"></div><div id="shuf"><span>ON THE WAY…</span></div>
     <svg id="rider" viewBox="0 0 340 230" aria-hidden="true">
       <!-- golf cart seen from behind, with you in it -->
       <ellipse cx="170" cy="222" rx="150" ry="8" fill="#000" opacity=".35"/>
@@ -253,6 +254,13 @@ window.initSV = async function () {
   // no walking in either mode: you stay where the game puts you
   pano = new google.maps.StreetViewPanorama($("#pano"), { addressControl: false, fullscreenControl: false, motionTracking: false, motionTrackingControl: false, panControl: false, zoomControl: false, enableCloseButton: false, showRoadLabels: false, clickToGo: false, linksControl: false, disableDefaultUI: true });
   let home = null;
+  { // drag to look: about a quarter of a degree per pixel, so a full-width swipe turns about 90°
+    const el = $("#drag"); let last = null;
+    el.addEventListener("pointerdown", e => { last = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointermove", e => { if (!last) return; const v = pano.getPov(), k = 90 / Math.max(320, el.clientWidth);
+      pano.setPov({ heading: (v.heading - (e.clientX - last.x) * k + 360) % 360, pitch: Math.max(-30, Math.min(30, v.pitch + (e.clientY - last.y) * k * 0.6)) }); last = { x: e.clientX, y: e.clientY }; });
+    ["pointerup", "pointercancel"].forEach(ev => el.addEventListener(ev, () => last = null));
+  }
   pano.addListener("pano_changed", () => { if (home && pano.getPano() !== home) pano.setPano(home); });
   const spot = MODE === "spot";
   const findPano = (loc, r) => new Promise(res => sv.getPanorama({ location: loc, radius: r, source: google.maps.StreetViewSource.OUTDOOR }, (d, st) => res(st === "OK" ? d : null)));
@@ -307,7 +315,7 @@ window.initSV = async function () {
       const b = $(id); b.hidden = false; let timer = null;
       const turn = d => { const v = pano.getPov(); pano.setPov({ heading: (v.heading + d + 360) % 360, pitch: v.pitch }); };
       const stop = () => { clearInterval(timer); timer = null; };
-      b.addEventListener("pointerdown", e => { e.preventDefault(); turn(dir * 15); stop(); timer = setInterval(() => turn(dir * 4), 60); });
+      b.addEventListener("pointerdown", e => { e.preventDefault(); turn(dir * 8); stop(); timer = setInterval(() => turn(dir * 1.5), 40); });
       ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
     }
   }
