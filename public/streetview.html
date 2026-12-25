@@ -230,7 +230,10 @@ window.initSV = async function () {
     let seed = 0; for (const ch of (PRACTICE || "d" + dailyNo())) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     const meta = id => new Promise(res => sv.getPanorama({ pano: id }, (d, st) => res(st === "OK" ? d : null)));
-    let cur = await findPano(move(SITEP, 450 + rnd() * 250, rnd() * 360), 200);
+    let cur = null;
+    for (let k = 0; k < 4 && !cur; k++) cur = await findPano(move(SITEP, 450 + rnd() * 250, rnd() * 360), 200);
+    if (cur) { pano.setPano(cur.location.pano); pano.setVisible(true); }
+    console.log("bville drive start", !!cur);
     const seen = new Set(), t0 = performance.now();
     for (let step = 0; cur && step < 110 && performance.now() - t0 < 14000; step++) {
       const here = cur.location.latLng.toJSON(); seen.add(cur.location.pano);
@@ -240,7 +243,7 @@ window.initSV = async function () {
       const links = (cur.links || []).filter(l => !seen.has(l.pano)).sort((a, b) => Math.abs(angDiff(a.heading, want)) - Math.abs(angDiff(b.heading, want)));
       const next = links[0]; if (!next) break;
       const tick = performance.now();
-      pano.setPano(next.pano); pano.setPov({ heading: next.heading, pitch: 0 });
+      pano.setPano(next.pano); pano.setPov({ heading: next.heading, pitch: 0 }); pano.setVisible(true);
       cur = await meta(next.pano);
       await new Promise(r => setTimeout(r, Math.max(0, 150 - (performance.now() - tick))));
     }
