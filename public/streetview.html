@@ -22,6 +22,9 @@ button{font:inherit;color:inherit}
 #app.nomap #map{display:none}
 #aim{position:absolute;z-index:3;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:none}
 #app.spot #aim{display:block}
+#aim{width:72px;height:72px;margin:-36px 0 0 -36px}
+#heat{position:absolute;z-index:3;left:50%;top:calc(50% + 44px);transform:translateX(-50%);font:600 14px/1 var(--mono);letter-spacing:.1em;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none;display:none}
+#app.spot.ready:not(.shuffling) #heat{display:block}
 #app.shuffling #aim{display:none}
 .top{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .top > *{pointer-events:auto}
@@ -80,7 +83,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div id="app" class="nomap">
-  <div id="pw"><div id="pano"></div><div id="drag" aria-hidden="true"></div><div id="shuf"><span>ON THE WAY…</span></div>
+  <div id="pw"><div id="pano"></div><div id="drag" aria-hidden="true"></div><div id="heat" aria-live="polite"></div><div id="shuf"><span>ON THE WAY…</span></div>
     <svg id="rider" viewBox="0 0 340 230" aria-hidden="true">
       <!-- golf cart seen from behind, with you in it -->
       <ellipse cx="170" cy="222" rx="150" ry="8" fill="#000" opacity=".35"/>
@@ -105,7 +108,7 @@ button{font:inherit;color:inherit}
       <path d="M22 54 L66 104" stroke="#7A5A3A" stroke-width="5"/><rect x="58" y="98" width="22" height="24" rx="4" fill="#9A6E45"/>
       <circle cx="46" cy="30" r="20" fill="#2A1F1A"/><path d="M27 28 Q46 6 65 28" fill="#33261F"/>
     </svg>
-    <svg id="aim" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="27" cy="27" r="3" fill="#fff"/><path d="M27 0v12M27 42v12M0 27h12M42 27h12" stroke="#fff" stroke-width="2.5" opacity=".9"/></svg>
+    <svg id="aim" viewBox="0 0 54 54" aria-hidden="true"><circle id="aimring" cx="27" cy="27" r="20" fill="none" stroke="#fff" stroke-width="3.5" opacity=".95"/><circle cx="27" cy="27" r="3" fill="#fff"/><path d="M27 0v12M27 42v12M0 27h12M42 27h12" stroke="#fff" stroke-width="2.5" opacity=".9"/></svg>
   </div>
   <div id="map"></div>
 </div>
@@ -288,7 +291,7 @@ window.initSV = async function () {
     for (let step = 0; cur && step < 110 && performance.now() - t0 < 14000; step++) {
       const here = cur.location.latLng.toJSON(); seen.add(cur.location.pano);
       if (dist(here, SITEP) < 35) break;
-      const want = brg(here, SITEP);
+      const want = brg(here, SITEP); $("#shuf span").textContent = "ON THE WAY · " + fmt(dist(here, SITEP)) + " TO GO";
       // take the street that points most toward the building; avoid going back the way we came
       const links = (cur.links || []).filter(l => !seen.has(l.pano)).sort((a, b) => Math.abs(angDiff(a.heading, want)) - Math.abs(angDiff(b.heading, want)));
       const next = links[0]; if (!next) break;
@@ -324,6 +327,12 @@ window.initSV = async function () {
     $("#go").textContent = "This is it"; $("#go").disabled = false; $("#go").onclick = spotGuess;
     // the steering wheel: turn it and the view turns; how far you turn it sets how fast
     const W = $("#wheel"), WS = W.querySelector("svg"); W.hidden = false;
+    // hot / cold: how close you're facing to the building
+    const heat = () => { if (G.done || !$("#app").classList.contains("ready")) return; const p = pano.getPosition(); if (!p) return;
+      const off = Math.abs(angDiff(pano.getPov().heading, brg(p.toJSON(), SITEP)));
+      const [txt, col] = off < 12 ? ["HOT!", "#FF4D3D"] : off < 30 ? ["WARMER", "#FF9A3D"] : off < 70 ? ["WARM", "#F2C94C"] : ["COLD", "#7FB8FF"];
+      $("#heat").textContent = txt; $("#heat").style.color = col; $("#aimring").setAttribute("stroke", col); };
+    pano.addListener("pov_changed", heat);
     let startX = null, ang = 0, lastT = 0;
     const spin = t => { const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
       if (startX === null) ang *= Math.pow(0.0005, dt);              // springs back to center
