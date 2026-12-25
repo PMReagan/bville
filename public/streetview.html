@@ -57,6 +57,10 @@ button{font:inherit;color:inherit}
 .pick b{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em}
 .pick span{display:block;color:var(--mute);font-size:13px;margin-top:3px}
 .pick em{font-style:normal;color:var(--mint);font-size:12px}
+#shuf{position:absolute;z-index:4;inset:0;display:none;place-items:center;pointer-events:none;background:radial-gradient(transparent 40%,rgba(0,0,0,.55))}
+#shuf span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.45);padding:8px 14px;border-radius:999px}
+#app.shuffling #shuf{display:grid}
+#app.shuffling #pano{filter:blur(1.5px) saturate(1.2)}
 .setup{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
 .setup div{max-width:420px}
 .setup h1{font-weight:300;letter-spacing:-.04em;font-size:34px;margin:0 0 8px}
@@ -65,7 +69,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <div id="app" class="nomap">
-  <div id="pw"><div id="pano"></div>
+  <div id="pw"><div id="pano"></div><div id="shuf"><span>TAKING YOU SOMEWHERE…</span></div>
     <svg id="aim" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="27" cy="27" r="3" fill="#fff"/><path d="M27 0v12M27 42v12M0 27h12M42 27h12" stroke="#fff" stroke-width="2.5" opacity=".9"/></svg>
   </div>
   <div id="map"></div>
@@ -102,8 +106,9 @@ const MODES = {
   where: { icon: "📍", name: "Where is this?", tries: 3, how: "You’re standing in front of today’s building, somewhere on this map. Look around, then tap the spot where you think you are." },
   spot: { icon: "🎯", name: "Spot it", tries: 3, how: "Today’s building is in view. Turn until it’s in the circle, then tap <b>This is it</b>." },
 };
+const PRACTICE = QS.get("practice");
 let MODE = QS.get("mode"), SITE, SITEP, pano, map, sv, pick = null, pickMarker = null, G, t0 = 0, clueShown = false;
-const LOGKEY = () => "bville-daily-sv-" + MODE;
+const LOGKEY = () => (PRACTICE ? "bville-sv-practice-" : "bville-daily-sv-") + MODE;
 
 function dailySite(list) { // identical to the 3D Daily, so every version shares the same building each day
   const pool = list.filter(s => s.clue && !s.lost); let a = 20261219; const rnd2 = () => (a = (a * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -116,16 +121,16 @@ function paintLead() {
   const n = G.guesses.length, m = M();
   $("#lead").hidden = false;
   const showClue = MODE === "spot" || clueShown || G.done;
-  $("#lead").innerHTML = `<div class="hd mono"><span><b>bVille Daily #${dailyNo()}</b> · ${m.icon} ${esc(m.name)} · ${n}/${m.tries}</span><span>${G.done ? (G.won ? "Got it" : "Out of tries") : ""}</span></div>
+  $("#lead").innerHTML = `<div class="hd mono"><span><b>${PRACTICE ? "Practice round" : "bVille Daily #" + dailyNo()}</b> · ${m.icon} ${esc(m.name)} · ${n}/${m.tries}</span><span>${G.done ? (G.won ? "Got it" : "Out of tries") : ""}</span></div>
     ${showClue ? `<p>${esc(SITE.clue)}</p>` : ""}
-    <div class="how">${G.done ? "Round over. Tap here to see the answer, or <button class=\"clue\" type=\"button\" id=\"again\">Play again (test)</button>" : m.how}</div>
+    <div class="how">${G.done ? "Round over. Tap here to see the answer, or <button class=\"clue\" type=\"button\" id=\"again\">Play again: new building</button>" : m.how}</div>
     ${!showClue ? `<button class="clue" type="button" id="clue">Need a clue? Show the lead</button>` : ""}
     ${n ? `<div class="sq">${G.guesses.map(g => `<span style="background:${SQC[g.c]}">${g.c === "g" ? "✓" : ""}</span>`).join("")}</div>` : ""}`;
   if ($("#clue")) $("#clue").onclick = e => { e.stopPropagation(); clueShown = true; G.clue = true; save(); paintLead(); };
   if ($("#again")) $("#again").onclick = e => { e.stopPropagation(); playAgain(); };
   $("#lead").onclick = G.done ? result : null;
 }
-function playAgain() { const L = store.get(LOGKEY(), {}) || {}; delete L[todayKey()]; store.set(LOGKEY(), L); location.reload(); }
+function playAgain() { location.search = "?mode=" + MODE + "&practice=" + Date.now().toString(36); }
 function save() { G.ms = Math.round(performance.now() - t0); const L = store.get(LOGKEY(), {}) || {}; L[todayKey()] = { n: dailyNo(), ...G }; store.set(LOGKEY(), L); }
 function streak() { const L = store.get(LOGKEY(), {}) || {}; let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (L[k] && L[k].won) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
 
@@ -177,14 +182,14 @@ function result() {
   const other = MODE === "where" ? "spot" : "where";
   $("#sheet").innerHTML = `<div class="sheet" id="sh"><article class="card" role="dialog" aria-modal="true" aria-label="Today’s result">
     <div class="ph">${SITE.photo ? `<img src="img/${esc(SITE.photo)}.jpg" alt="${esc(SITE.name)} in 2001">` : ""}</div>
-    <div class="k mono ${G.won ? "" : "u"}">${G.won ? `GOT IT IN ${G.guesses.length} · ${streak()}-DAY STREAK` : "NOT TODAY. NEW BUILDING TOMORROW."}</div>
+    <div class="k mono ${G.won ? "" : "u"}">${PRACTICE ? (G.won ? `PRACTICE · GOT IT IN ${G.guesses.length}` : "PRACTICE · NOT THIS TIME") : G.won ? `GOT IT IN ${G.guesses.length} · ${streak()}-DAY STREAK` : "NOT TODAY. NEW BUILDING TOMORROW."}</div>
     <h2>${esc(SITE.name)}</h2><p class="a">${SITE.year ? "Built " + esc(SITE.year) : ""}${SITE.photo ? " · photo from the 2001 survey" : ""}</p>
     <p class="a" style="margin-top:8px">${esc(SITE.clue)}</p>
-    <pre>${esc(shareText())}</pre>
-    <div class="r"><button class="btn" type="button" id="dshare">Share result</button><button class="btn g" type="button" id="dclose">Look around</button><button class="btn g" type="button" id="dagain">Play again (test)</button></div>
+    ${PRACTICE ? "" : `<pre>${esc(shareText())}</pre>`}
+    <div class="r">${PRACTICE ? "" : `<button class="btn" type="button" id="dshare">Share result</button>`}<button class="btn g" type="button" id="dclose">Look around</button><button class="btn g" type="button" id="dagain">Play again: new building</button></div>
     <div class="r" style="margin-top:8px"><a class="btn g" href="?mode=${other}">Try ${MODES[other].icon} ${MODES[other].name}</a><a class="btn g" href="/world.html">Explore in 3D</a></div>
     <p class="note">The share doesn’t give the building away. A new one drops at midnight.</p></article></div>`;
-  $("#dshare").onclick = async () => { const text = shareText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere."); } } catch (e) {} };
+  if ($("#dshare")) $("#dshare").onclick = async () => { const text = shareText(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere."); } } catch (e) {} };
   $("#dclose").onclick = () => $("#sheet").innerHTML = "";
   $("#dagain").onclick = playAgain;
   $("#sh").onclick = e => { if (e.target.id === "sh") $("#sheet").innerHTML = ""; };
@@ -204,7 +209,12 @@ function chooser() {
 window.initSV = async function () {
   if (!MODES[MODE]) return chooser();
   const list = await (await fetch("world-sites.json")).json();
-  SITE = dailySite(list); SITEP = { lat: SITE.lat, lng: SITE.lon };
+  SITE = dailySite(list);
+  if (PRACTICE) { // a different building from today's, picked by the practice code in the link
+    const pool = list.filter(s => s.clue && !s.lost && s.id !== SITE.id); let h = 0; for (const ch of PRACTICE) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    SITE = pool[h % pool.length];
+  }
+  SITEP = { lat: SITE.lat, lng: SITE.lon };
   const saved = (store.get(LOGKEY(), {}) || {})[todayKey()];
   G = saved ? { guesses: saved.guesses || [], done: !!saved.done, won: !!saved.won, ms: saved.ms || 0, clue: !!saved.clue } : { guesses: [], done: false, won: false, ms: 0, clue: false };
   clueShown = G.clue; t0 = performance.now() - G.ms;
@@ -214,14 +224,27 @@ window.initSV = async function () {
   let home = null;
   pano.addListener("pano_changed", () => { if (home && pano.getPano() !== home) pano.setPano(home); });
   const spot = MODE === "spot";
-  sv.getPanorama({ location: SITEP, radius: spot ? 60 : 45, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
+  const findPano = (loc, r) => new Promise(res => sv.getPanorama({ location: loc, radius: r, source: google.maps.StreetViewSource.OUTDOOR }, (d, st) => res(st === "OK" ? d : null)));
+  async function shuffle() { // eight quick stops around town, then the real spot
+    $("#app").classList.add("shuffling"); $("#go").disabled = true;
+    let seed = 0; for (const ch of (PRACTICE || "d" + dailyNo())) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let i = 0; i < 8; i++) {
+      const d = await findPano({ lat: 42.533 + rnd() * 0.028, lng: -83.238 + rnd() * 0.046 }, 250);
+      if (d) { pano.setPano(d.location.pano); pano.setPov({ heading: rnd() * 360, pitch: 0 }); }
+      await new Promise(r => setTimeout(r, 380));
+    }
+    $("#app").classList.remove("shuffling"); if (!G.done) $("#go").disabled = false;
+  }
+  const ride = (!spot && !G.done) ? shuffle() : Promise.resolve();
+  ride.then(() => sv.getPanorama({ location: SITEP, radius: spot ? 60 : 45, source: google.maps.StreetViewSource.OUTDOOR, preference: google.maps.StreetViewPreference.NEAREST }, (data, status) => {
     if (status !== "OK") return setup("Google has no Street View in front of today’s building. Try the 3D Daily instead.");
     home = data.location.pano; pano.setPano(home);
     const face = brg(data.location.latLng.toJSON(), SITEP);
     // Where: face the building. Spot: start turned away by a day-dependent amount, so you have to look for it.
     const start = spot && !G.done ? face + ((dailyNo() % 2 ? 1 : -1) * (70 + (dailyNo() * 37) % 60)) : face;
     pano.setPov({ heading: (start + 360) % 360, pitch: 3 });
-  });
+  }));
   if (!spot) {
     $("#app").classList.remove("nomap");
     const near = move(SITEP, 90, (dailyNo() * 137.5) % 360);   // a short way off, so the center isn't the answer
