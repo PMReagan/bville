@@ -103,8 +103,8 @@ const fmt = m => { const ft = m * 3.28084; return ft < 1000 ? Math.round(ft / 10
 function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3400); }
 
 const MODES = {
-  where: { icon: "📍", name: "Where is this?", tries: 3, how: "You’re standing in front of today’s building, somewhere on this map. Look around, then tap the spot where you think you are." },
-  spot: { icon: "🎯", name: "Spot it", tries: 3, how: "Today’s building is in view. Turn until it’s in the circle, then tap <b>This is it</b>." },
+  where: { icon: "📍", name: "Where is this?", tries: 3, how: "You’re standing in front of the building, somewhere on this map. Look around, then tap the spot where you think you are." },
+  spot: { icon: "🎯", name: "Spot it", tries: 3, how: "The building is in view. Turn until it’s in the circle, then tap <b>This is it</b>." },
 };
 const PRACTICE = QS.get("practice");
 let MODE = QS.get("mode"), SITE, SITEP, pano, map, sv, pick = null, pickMarker = null, G, t0 = 0, clueShown = false;
