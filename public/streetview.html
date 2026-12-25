@@ -134,14 +134,14 @@ function wherePick(latLng) {
   if (G.done) return;
   pick = latLng.toJSON();
   if (!pickMarker) pickMarker = new google.maps.Marker({ map, clickable: false, zIndex: 50, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 12, fillColor: "#fff", fillOpacity: 1, strokeColor: "#111", strokeWeight: 3 }, label: { text: "?", color: "#111", fontWeight: "700" } });
-  pickMarker.setPosition(pick); $("#go").disabled = false;
+  pickMarker.setPosition(pick); $("#go").textContent = "Lock it in";
 }
 function whereGuess() {
-  if (!pick) return toast("Tap the map where you think you are.");
+  if (!pick) return toast("First tap the map below to drop your pin, then Lock it in.");
   const d = dist(pick, SITEP), hit = d < 45;
   const c = hit ? "g" : d < 150 ? "y" : d < 500 ? "o" : "r";
   const g = { at: pick, c, d: Math.round(d), dir: hit ? "" : compass(brg(pick, SITEP)) };
-  G.guesses.push(g); dot(g); pick = null; pickMarker.setMap(null); pickMarker = null; $("#go").disabled = true;
+  G.guesses.push(g); dot(g); pick = null; pickMarker.setMap(null); pickMarker = null;
   if (hit || G.guesses.length >= M().tries) return finish(hit);
   save(); paintLead(); toast(`${fmt(d)} off. Try ${g.dir} of there.`);
 }
@@ -230,7 +230,7 @@ window.initSV = async function () {
     map.addListener("click", e => wherePick(e.latLng));
     G.guesses.forEach(dot);
     if (G.done) answer();
-    $("#go").textContent = "Lock it in"; $("#go").onclick = whereGuess;
+    $("#go").textContent = "Lock it in"; $("#go").disabled = false; $("#go").onclick = whereGuess;
   } else {
     $("#app").classList.add("spot");
     $("#go").textContent = "This is it"; $("#go").disabled = false; $("#go").onclick = spotGuess;
